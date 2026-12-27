@@ -17,7 +17,7 @@ const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 12;
 const VIGNAN_CONTEXT = /\b(vignan|vignaniit|vignan's institute|vignan institute|duvvada|vsez|jntu[ -]?gv|\bviit\b|my college)\b/i;
 const OTHER_INSTITUTION = /\b(vishwakarma|pune|viit\.ac\.in)\b/i;
-const CAMPUS_FACT_TERMS = /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|labs?|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports?|physical education|gym|fitness|wifi|wi-fi|notice|circular|contact number|phone number|naac|nba|accreditation|college|institute|overview|about)\b/i;
+const CAMPUS_FACT_TERMS = /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|labs?|canteen|cafeteria|transport|bus(?:es)?|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports?|physical education|gym|fitness|wifi|wi-fi|notice|circular|contact number|phone number|naac|nba|accreditation|college|institute|overview|about)\b/i;
 
 function consumeRateLimit(requestCounts, key, now) {
     const previous = requestCounts.get(key);
@@ -63,10 +63,31 @@ async function verifySupabaseAccessToken(token, fetchImpl = globalThis.fetch) {
     }
 }
 
+const CAMPUS_FOLLOW_UP = /^(?:(?:and|but)\b|what about\b|how about\b|how many\b|how much\b|when is\b|where is\b|who is\b|tell me more\b|more details\b|can you explain\b|does it\b|is it\b|are they\b|do they\b|there\??$|why is that\b|which one\b|what are its\b|what is its\b)/i;
+
 function isCampusFactQuestion(question, history = []) {
     if (typeof question !== "string" || OTHER_INSTITUTION.test(question)) return false;
-    const context = [question, ...normalizeHistory(history).slice(-6).map((item) => item.content)].join(" ");
-    return VIGNAN_CONTEXT.test(context) && CAMPUS_FACT_TERMS.test(question);
+    const normalizedHistory = normalizeHistory(history).slice(-6);
+    const historyText = normalizedHistory.map((item) => item.content).join(" ");
+    const context = [question, historyText].join(" ");
+    if (!VIGNAN_CONTEXT.test(context)) return false;
+
+    if (CAMPUS_FACT_TERMS.test(question)) return true;
+
+    // Short follow-ups inherit the campus topic only when recent conversation
+    // actually discussed a campus fact; unrelated short replies stay general.
+    return CAMPUS_FOLLOW_UP.test(question.trim()) && CAMPUS_FACT_TERMS.test(historyText);
+}
+
+function buildCampusKnowledgeQuery(question, history = []) {
+    if (typeof question !== "string") return "";
+    if (!CAMPUS_FOLLOW_UP.test(question.trim())) return question;
+
+    const priorUserQuestions = normalizeHistory(history)
+        .filter((item) => item.role === "user")
+        .slice(-2)
+        .map((item) => item.content);
+    return [...priorUserQuestions, question].join(" ");
 }
 
 function normalizeHistory(history) {
@@ -270,7 +291,8 @@ function createApp({
         // Use Vignan's curated knowledge only when the question is clearly about that institution.
         // Similar abbreviations and unrelated colleges must never be silently treated as Vignan.
         if (isCampusFactQuestion(cleanQuestion, history) && req.body?.webSearch !== true) {
-            const campusResults = retrieveCampusKnowledge(cleanQuestion);
+            const campusQuery = buildCampusKnowledgeQuery(cleanQuestion, history);
+            const campusResults = retrieveCampusKnowledge(campusQuery);
             const campusAnswer = formatCampusAnswer(campusResults);
             if (campusAnswer) {
                 return res.status(200).json({
@@ -371,4 +393,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, searchWeb, buildWebContext, verifySupabaseAccessToken };
+module.exports = { createApp, isCampusFactQuestion, buildCampusKnowledgeQuery, normalizeHistory, buildModelInput, searchWeb, buildWebContext, verifySupabaseAccessToken };
