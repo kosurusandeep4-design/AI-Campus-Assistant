@@ -25,12 +25,16 @@ const savedIndicator = document.getElementById("savedIndicator");
 const fileInput = document.getElementById("fileInput");
 const attachmentTray = document.getElementById("attachmentTray");
 const autoReadToggle = document.getElementById("autoReadToggle");
+const webSearchToggle = document.getElementById("webSearchToggle");
+const WEB_SEARCH_KEY = "campusai.webSearch.v1";
 const AUTO_READ_KEY = "campusai.autoRead.v1";
 const MAX_FILE_COUNT = 4;
 const MAX_FILE_SIZE = 150 * 1024;
 let selectedAttachments = [];
 let autoReadEnabled = localStorage.getItem(AUTO_READ_KEY) === "true";
 autoReadToggle.checked = autoReadEnabled;
+webSearchToggle.checked = localStorage.getItem(WEB_SEARCH_KEY) === "true";
+webSearchToggle.addEventListener("change", () => localStorage.setItem(WEB_SEARCH_KEY, String(webSearchToggle.checked)));
 
 function applyTheme(theme) {
     const activeTheme = theme === "dark" ? "dark" : "light";
@@ -152,7 +156,7 @@ function addSourceLinks(container, sources) {
         if (typeof source?.url !== "string") return;
         let url;
         try { url = new URL(source.url); } catch { return; }
-        if (url.protocol !== "https:" || !["vignaniit.edu.in", "files.vignaniit.edu.in"].includes(url.hostname)) return;
+        if (url.protocol !== "https:" || url.username || url.password) return;
         const link = document.createElement("a");
         link.href = url.href;
         link.target = "_blank";
@@ -674,7 +678,7 @@ async function sendMessage(prefilledQuestion) {
         const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question, history })
+            body: JSON.stringify({ question, history, webSearch: webSearchToggle.checked })
         });
         let data;
         try { data = await response.json(); }
