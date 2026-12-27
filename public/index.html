@@ -66,10 +66,10 @@
                     <span class="privacy-icon">◈</span>
                     <div><strong>Your chats, on this device</strong><p>Saved in this browser.</p></div>
                 </div>
-                <div class="profile-row">
-                    <div class="profile-avatar">S</div>
-                    <div class="profile-copy"><strong>Guest workspace</strong><span>Personal AI space</span></div>
-                    <span class="profile-menu" aria-hidden="true">•••</span>
+                <div class="profile-row" id="profileRow">
+                    <div class="profile-avatar" id="profileAvatar">G</div>
+                    <div class="profile-copy"><strong id="profileName">Guest workspace</strong><span id="profileEmail">Personal AI space</span></div>
+                    <button class="profile-signout" id="signOutBtn" type="button">Sign out</button>
                 </div>
             </div>
         </aside>
@@ -124,7 +124,8 @@
                             <div><strong id="conversationHeading">New conversation</strong><span><i></i> CampusAI assistant</span></div>
                         </div>
                         <div class="chat-header-actions">
-                            <span class="saved-indicator" id="savedIndicator">Saved in this browser</span>
+                            <span class="saved-indicator" id="savedIndicator">Synced to cloud</span>
+                            <button class="share-chat-button" id="shareChatBtn" type="button" title="Create a shareable link">↗ Share</button>
                             <button class="icon-button" id="clearBtn" type="button" aria-label="Start a new chat" title="New chat">＋</button>
                         </div>
                     </div>
