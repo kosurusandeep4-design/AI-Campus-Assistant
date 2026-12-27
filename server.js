@@ -2,6 +2,7 @@ const path = require("node:path");
 const express = require("express");
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
+const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
 
 dotenv.config();
 
@@ -103,16 +104,24 @@ function createApp({ aiClient = createGeminiClient() } = {}) {
             });
         }
 
-        // Never invent institution-specific information when no verified campus source is connected.
+        // Use curated passages from official VIIT pages for institution-specific questions.
+        // If the local snapshot has no matching fact, refuse to guess.
         if (isCampusFactQuestion(cleanQuestion)) {
-            const configuredCollege = process.env.COLLEGE_NAME?.trim();
-            const intro = configuredCollege
-                ? `I don't have a verified campus information source connected for ${configuredCollege} yet.`
-                : "I don't have a verified, official campus information source connected yet.";
+            const campusResults = retrieveCampusKnowledge(cleanQuestion);
+            const campusAnswer = formatCampusAnswer(campusResults);
+
+            if (campusAnswer) {
+                return res.status(200).json({
+                    answer: campusAnswer,
+                    source: "official-campus-knowledge-base",
+                    sources: campusResults.map(({ title, url }) => ({ title, url }))
+                });
+            }
 
             return res.status(200).json({
-                answer: `${intro} I won't guess about facilities, fees, transport, notices or policies. If you're asking about your own college, tell me its official name and share its official website or a document. I can then help you understand the information you provide.`,
-                source: "verified-campus-data-unavailable"
+                answer: "I couldn't find a verified answer to that question in the official VIIT information currently connected to me. Please check the relevant college office or the official website: https://vignaniit.edu.in/",
+                source: "verified-campus-data-unavailable",
+                sources: [{ title: "Vignan's Institute of Information Technology — official website", url: "https://vignaniit.edu.in/" }]
             });
         }
 
