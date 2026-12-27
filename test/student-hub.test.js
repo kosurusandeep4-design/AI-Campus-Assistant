@@ -27,11 +27,26 @@ test("planner state is scoped to the active account and stays browser-local", ()
   assert.doesNotMatch(script, /fetch\s*\(/);
 });
 
-test("notes assistant extracts PDF text locally before explicit AI review", () => {
-  assert.match(script, /pdfjs-dist@3\.11\.174/);
+test("notes assistant uses current PDF.js, disables eval and waits for explicit review", () => {
+  assert.match(script, /pdfjs-dist@6\.5\.438/);
+  assert.match(script, /isEvalSupported:false/);
   assert.match(script, /getTextContent/);
   assert.match(script, /hubNotesReview/);
   assert.match(script, /Review with AI/);
+});
+
+test("account changes clear the notes workspace and invalidate pending extraction", () => {
+  assert.match(script, /onAuthStateChange/);
+  assert.match(script, /notesReadToken\+\+/);
+  assert.match(script, /Student tools refreshed/);
+});
+
+test("planner uses valid non-nested controls and bounds local storage growth", () => {
+  assert.match(script, /class="hub-task /);
+  assert.match(script, /aria-label="Mark complete:/);
+  assert.doesNotMatch(script, /<label class="hub-task/);
+  assert.match(script, /s\.tasks\.length>=100/);
+  assert.match(script, /s\.sessions=s\.sessions\.slice\(-365\)/);
 });
 
 test("student companion styles include responsive layouts and reduced motion", () => {
