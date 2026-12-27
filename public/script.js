@@ -581,9 +581,24 @@ async function syncCloudConversations() {
     return cloudSyncQueue;
 }
 async function deleteCloudConversation(conversationId) {
-    if (!supabaseSession?.user?.id) return;
-    const { error } = await supabaseClient.from("conversations").delete().eq("id", conversationId).eq("user_id", supabaseSession.user.id);
-    if (error) console.warn("Cloud delete failed:", error.message);
+    const userId = supabaseSession?.user?.id;
+    if (!userId) return;
+
+    // Keep deletes in the same queue as uploads so an older snapshot cannot
+    // finish after a delete and recreate the conversation in cloud history.
+    cloudSyncQueue = cloudSyncQueue.then(async () => {
+        const { error } = await supabaseClient.from("conversations")
+            .delete()
+            .eq("id", conversationId)
+            .eq("user_id", userId);
+        if (error) throw error;
+    }).catch((error) => {
+        console.warn("Cloud delete failed:", error?.message || error);
+        savedIndicator.textContent = "Cloud sync needs attention";
+        savedIndicator.classList.add("save-error");
+    });
+
+    return cloudSyncQueue;
 }
 async function loadCloudConversations() {
     if (!supabaseSession?.user?.id) return;
