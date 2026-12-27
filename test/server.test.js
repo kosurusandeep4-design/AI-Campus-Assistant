@@ -501,6 +501,7 @@ test("frontend chat requests are cancelled and identity-checked across account s
     const fs = require("node:fs");
     const path = require("node:path");
     const frontend = fs.readFileSync(path.join(__dirname, "../public/script.js"), "utf8");
+    assert.match(frontend, /stopSpeech\(\);\s*\+\+activeChatRequestId/);
     assert.match(frontend, /activeChatAbortController\?\.abort\(\)/);
     assert.match(frontend, /signal: abortController\.signal/);
     assert.match(frontend, /requestId !== activeChatRequestId/);
