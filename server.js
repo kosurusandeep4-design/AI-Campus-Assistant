@@ -117,7 +117,7 @@ function createApp({ aiClient = createGeminiClient(), fetchImpl = globalThis.fet
         res.setHeader("Permissions-Policy", "microphone=(self), camera=(), geolocation=()");
         res.setHeader(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+            "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nrchzmaolpgghuivpuul.supabase.co wss://nrchzmaolpgghuivpuul.supabase.co; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         );
         next();
     });
