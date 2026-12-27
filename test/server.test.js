@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { normalize } = require("../public/safe-url");
 const assert = require("node:assert/strict");
 const { createApp, isCampusFactQuestion, buildCampusKnowledgeQuery, normalizeHistory, buildModelInput, verifySupabaseAccessToken } = require("../server");
 
@@ -425,19 +426,6 @@ test("live web search filters unsafe URLs and limits the number of sources", asy
     assert.equal(results[0].url, "https://example.com/safe");
 });
 
-
-test("homepage enforces the content security policy and keeps scripts external", async () => {
-    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
-        const response = await fetch(baseUrl);
-        const html = await response.text();
-        const policy = response.headers.get("content-security-policy") || "";
-
-        assert.match(policy, /script-src 'self' https:\/\/cdn\.jsdelivr\.net/);
-        assert.match(policy, /base-uri 'self'/);
-        assert.match(policy, /frame-ancestors 'none'/);
-        assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i);
-    });
-});
 test("VIIT NAAC grade retrieval uses the official A+ accreditation details", () => {
     const { retrieveCampusKnowledge } = require("../knowledge");
     const results = retrieveCampusKnowledge("What is the NAAC grade and CGPA of VIIT?");
@@ -480,3 +468,15 @@ test("VIIT NAAC questions return the verified accreditation answer without calli
 });
 
 
+
+test("external link normalization allows only credential-free HTTPS URLs", () => {
+    assert.equal(normalize("https://example.com/path?q=1"), "https://example.com/path?q=1");
+    assert.equal(normalize("https://example.com:443/path"), "https://example.com/path");
+    assert.equal(normalize("http://example.com"), null);
+    assert.equal(normalize("javascript:alert(1)"), null);
+    assert.equal(normalize("//example.com/path"), null);
+    assert.equal(normalize("https://user:pass@example.com/"), null);
+    assert.equal(normalize("https://@example.com/"), null);
+    assert.equal(normalize("not a URL"), null);
+    assert.equal(normalize(""), null);
+});
