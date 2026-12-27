@@ -1,6 +1,17 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput } = require("../server");
+const { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, verifySupabaseAccessToken } = require("../server");
+
+const TEST_ACCESS_TOKEN = "campusai-test-access-token";
+
+function createTestApp(options = {}) {
+    return createTestApp({
+        verifyAccessToken: async (token) => token === TEST_ACCESS_TOKEN
+            ? { status: "valid", user: { id: "test-user" } }
+            : { status: "invalid" },
+        ...options
+    });
+}
 
 async function withServer(app, run) {
     const server = app.listen(0, "127.0.0.1");
@@ -18,7 +29,7 @@ async function withServer(app, run) {
 }
 
 test("health endpoint returns a healthy JSON response", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/health`);
         const body = await response.json();
 
@@ -30,7 +41,7 @@ test("health endpoint returns a healthy JSON response", async () => {
 });
 
 test("homepage serves the redesigned CampusAI workspace", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(baseUrl);
         const html = await response.text();
 
@@ -41,11 +52,67 @@ test("homepage serves the redesigned CampusAI workspace", async () => {
     });
 });
 
-test("chat rejects an empty question", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+
+test("chat rejects requests without a Supabase access token", async () => {
+    let verifierWasCalled = false;
+    const app = createApp({
+        aiClient: { interactions: { create: async () => ({ output_text: "Should not run." }) } },
+        verifyAccessToken: async () => {
+            verifierWasCalled = true;
+            return { status: "valid", user: { id: "test-user" } };
+        }
+    });
+    await withServer(app, async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: "Hello CampusAI" })
+        });
+        assert.equal(response.status, 401);
+        assert.match((await response.json()).error, /sign in/i);
+        assert.equal(verifierWasCalled, false);
+    });
+});
+
+test("Supabase access-token verification accepts a valid user and sends the correct headers", async () => {
+    let requestUrl = "";
+    let requestOptions;
+    const result = await verifySupabaseAccessToken("valid-user-token", async (url, options) => {
+        requestUrl = url;
+        requestOptions = options;
+        return {
+            ok: true,
+            status: 200,
+            json: async () => ({ id: "user-123", is_anonymous: true })
+        };
+    });
+    assert.match(requestUrl, /\/auth\/v1\/user$/);
+    assert.equal(requestOptions.method, "GET");
+    assert.equal(requestOptions.headers.Authorization, "Bearer valid-user-token");
+    assert.match(requestOptions.headers.apikey, /^sb_publishable_/);
+    assert.deepEqual(result, { status: "valid", user: { id: "user-123", is_anonymous: true } });
+});
+
+test("Supabase access-token verification distinguishes invalid tokens from service outages", async () => {
+    const invalid = await verifySupabaseAccessToken("expired-token", async () => ({
+        ok: false, status: 401
+    }));
+    const unavailable = await verifySupabaseAccessToken("valid-token", async () => ({
+        ok: false, status: 503
+    }));
+    const networkFailure = await verifySupabaseAccessToken("valid-token", async () => {
+        throw new Error("network unavailable");
+    });
+    assert.deepEqual(invalid, { status: "invalid" });
+    assert.deepEqual(unavailable, { status: "unavailable" });
+    assert.deepEqual(networkFailure, { status: "unavailable" });
+});
+
+test("chat rejects an empty question", async () => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
+        const response = await fetch(`${baseUrl}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "   " })
         });
 
@@ -55,10 +122,10 @@ test("chat rejects an empty question", async () => {
 });
 
 test("chat rejects questions that exceed the length limit", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "a".repeat(18001) })
         });
 
@@ -78,10 +145,10 @@ test("chat answers campus facilities from official sources without calling AI", 
         }
     };
 
-    await withServer(createApp({ aiClient: fakeClient }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: fakeClient }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "What facilities are available at my college?" })
         });
 
@@ -96,10 +163,10 @@ test("chat answers campus facilities from official sources without calling AI", 
 });
 
 test("unknown campus facts are not guessed when the official snapshot has no answer", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "What are the current tuition fees at VIIT?" })
         });
         const body = await response.json();
@@ -140,10 +207,10 @@ test("history normalization keeps only recent valid messages and limits content"
 });
 
 test("chat reports missing AI configuration without crashing the server", async () => {
-    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "How can I prepare for exams?" })
         });
 
@@ -165,10 +232,10 @@ test("chat returns the generated answer from the AI client", async () => {
         }
     };
 
-    await withServer(createApp({ aiClient: fakeClient }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: fakeClient }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({
                 question: "How should I prepare for exams?",
                 history: [
@@ -220,10 +287,10 @@ test("general AI answers questions even when they contain broad college-related 
             }
         }
     };
-    await withServer(createApp({ aiClient: fakeClient }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: fakeClient }), async (baseUrl) => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "What are tuition fees in general?" })
         });
         const body = await response.json();
@@ -262,10 +329,10 @@ test("live web search sends grounded results to the AI and returns safe source l
             }
         }
     };
-    await withServer(createApp({ aiClient: fakeClient, fetchImpl: fakeFetch }), async (baseUrl) => {
+    await withServer(createTestApp({ aiClient: fakeClient, fetchImpl: fakeFetch }), async (baseUrl) => {
         const response = await fetch(baseUrl + "/api/chat", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${TEST_ACCESS_TOKEN}` },
             body: JSON.stringify({ question: "What changed recently?", webSearch: true })
         });
         const body = await response.json();
