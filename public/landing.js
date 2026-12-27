@@ -3,6 +3,42 @@
     const page = document.getElementById("welcome3d");
     if (!page) return;
 
+
+    // Reuse the app's existing theme controller so the landing page, sign-in
+    // screen and workspace always share one persisted theme preference.
+    const syncThemeControls = () => {
+        const dark = document.documentElement.dataset.theme === "dark";
+        document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(dark));
+            button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+            const icon = button.querySelector("[aria-hidden='true']");
+            const label = button.querySelector(".theme-label");
+            if (icon) icon.textContent = dark ? "☀" : "☾";
+            if (label) label.textContent = dark ? "Light mode" : "Dark mode";
+        });
+    };
+
+    document.addEventListener("click", (event) => {
+        const control = event.target.closest("[data-theme-toggle]");
+        if (!control) return;
+        const workspaceToggle = document.getElementById("themeToggle");
+        if (workspaceToggle) {
+            workspaceToggle.click();
+        } else {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            localStorage.setItem("campusai.theme.v1", next);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#101827" : "#f7f8fc");
+        }
+        syncThemeControls();
+    });
+
+    new MutationObserver(syncThemeControls).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"]
+    });
+    syncThemeControls();
+
     // Keep keyboard and screen-reader users on the landing page until they leave it.
     const behind = document.querySelectorAll("#authScreen, .app-shell");
     behind.forEach((el) => { el.inert = true; });
