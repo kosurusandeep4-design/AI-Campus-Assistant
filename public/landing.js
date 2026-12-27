@@ -21,15 +21,21 @@
     document.addEventListener("click", (event) => {
         const control = event.target.closest("[data-theme-toggle]");
         if (!control) return;
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        const dark = next === "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("campusai.theme.v1", next);
         const workspaceToggle = document.getElementById("themeToggle");
         if (workspaceToggle) {
-            workspaceToggle.click();
-        } else {
-            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-            document.documentElement.dataset.theme = next;
-            localStorage.setItem("campusai.theme.v1", next);
-            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#101827" : "#f7f8fc");
+            workspaceToggle.setAttribute("aria-pressed", String(dark));
+            workspaceToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+            workspaceToggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+            const icon = workspaceToggle.querySelector("[aria-hidden='true']");
+            const label = workspaceToggle.querySelector(".theme-label");
+            if (icon) icon.textContent = dark ? "☀" : "☾";
+            if (label) label.textContent = dark ? "Light mode" : "Dark mode";
         }
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101827" : "#f7f8fc");
         syncThemeControls();
     });
 
