@@ -42,6 +42,7 @@ content.addEventListener("submit",e=>{if(e.target.id!=="hubTaskForm")return;e.pr
 
 dialog.addEventListener("change",e=>{if(e.target.id==="hubNotesFile"){readNotes(e.target.files?.[0]);return}if(e.target.matches("[data-task]")){const id=decodeURIComponent(e.target.dataset.task),s=read(),t=s.tasks.find(x=>x.id===id);if(t)t.done=e.target.checked;write(s);update();planner()}});
 let notesText="",pdfPromise=null,notesReadToken=0;
+dialog.addEventListener("close",()=>{notesReadToken++;notesText=""});
 const currentHubUser=()=>supabaseSession?.user?.id||"local-guest";
 let activeHubUserId=currentHubUser();
 if(typeof supabaseClient!=="undefined"&&supabaseClient.auth?.onAuthStateChange){supabaseClient.auth.onAuthStateChange((_event,session)=>{const nextUserId=session?.user?.id||"local-guest";if(nextUserId!==activeHubUserId){activeHubUserId=nextUserId;notesReadToken++;notesText="";close();update();announce("Account changed. Student tools refreshed.")}})}
