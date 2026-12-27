@@ -29,6 +29,7 @@ const themeToggle = document.getElementById("themeToggle");
 const authScreen = document.getElementById("authScreen");
 const authForm = document.getElementById("authForm");
 const authEmail = document.getElementById("authEmail");
+const authEmailLabel = document.getElementById("authEmailLabel");
 const authPassword = document.getElementById("authPassword");
 const authSubmit = document.getElementById("authSubmit");
 const authModeToggle = document.getElementById("authModeToggle");
@@ -512,12 +513,17 @@ function showAuthScreen(show) {
 function setAuthMode(mode) {
     authMode = mode;
     const signingUp = mode === "signUp";
-    document.getElementById("authTitle").innerHTML = signingUp ? 'Create your <span>CampusAI account.</span>' : 'A clearer way to<br><span>think, learn and create.</span>';
-    authSubmit.innerHTML = signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
+    const recovering = mode === "recovery";
+    document.getElementById("authTitle").innerHTML = recovering ? 'Choose a <span>new password.</span>' : (signingUp ? 'Create your <span>CampusAI account.</span>' : 'A clearer way to<br><span>think, learn and create.</span>');
+    authSubmit.innerHTML = recovering ? 'Update password <span>→</span>' : (signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>');
+    authModeToggle.hidden = recovering;
+    authEmail.hidden = recovering;
+    authEmailLabel.hidden = recovering;
+    authEmail.required = !recovering;
     authModeToggle.textContent = signingUp ? "Already have an account? Sign in" : "Create an account";
-    forgotPasswordBtn.hidden = signingUp;
-    authPassword.autocomplete = signingUp ? "new-password" : "current-password";
-    showAuthMessage("Your conversations sync securely when you sign in.");
+    forgotPasswordBtn.hidden = signingUp || recovering;
+    authPassword.autocomplete = signingUp || recovering ? "new-password" : "current-password";
+    showAuthMessage(recovering ? "Enter your new password below." : "Your conversations sync securely when you sign in.");
 }
 function setProfile(session) {
     const user = session?.user;
@@ -655,6 +661,13 @@ authForm.addEventListener("submit", async (event) => {
     if (password.length < 8) return showAuthMessage("Use a password with at least 8 characters.", "error");
     authSubmit.disabled = true;
     try {
+        if (authMode === "recovery") {
+            const { error } = await supabase.auth.updateUser({ password });
+            if (error) throw error;
+            showAuthScreen(false);
+            showAuthMessage("Your password has been updated.", "success");
+            return;
+        }
         if (supabaseSession?.user?.is_anonymous && authMode === "signUp") {
             const { data, error } = await supabase.auth.updateUser({ email, password });
             if (error) throw error;
@@ -753,8 +766,12 @@ shareChatBtn.addEventListener("click", async () => {
         shareChatBtn.disabled = false;
     }
 });
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
     supabaseSession = session;
+    if (event === "PASSWORD_RECOVERY") {
+        showAuthScreen(true);
+        setAuthMode("recovery");
+    }
     if (session) {
         showAuthScreen(false);
         setProfile(session);
