@@ -403,8 +403,8 @@ test("web-assisted answers keep only citations supplied by verified search resul
     const results = [{ title: "Official result", url: "https://example.com/official" }];
     const answer = "Verified [official page](https://example.com/official), not [a fake source](https://fake.example/page) or https://unknown.example.";
     const sanitized = sanitizeWebCitations(answer, results);
-    assert.match(sanitized, /\\[official page\\]\\(https:\\/\\/example\\.com\\/official\\)/);
-    assert.doesNotMatch(sanitized, /fake\\.example|unknown\\.example/);
+    assert.match(sanitized, /\[official page\]\(https:\/\/example\.com\/official\)/);
+    assert.doesNotMatch(sanitized, /fake\.example|unknown\.example/);
     assert.match(sanitized, /a fake source/);
 });
 
