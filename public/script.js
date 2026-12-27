@@ -695,7 +695,11 @@ async function initializeAuth() {
         catch { showAuthScreen(false); }
         return;
     }
+    // If Supabase reports a newer sign-in/sign-out while getSession is pending,
+    // let the auth-state listener own the newer identity instead of restoring stale state.
+    const transitionAtStart = authAccountTransition;
     const { data, error } = await supabaseClient.auth.getSession();
+    if (transitionAtStart !== authAccountTransition) return;
     if (error) console.warn("Session restore failed:", error.message);
     if (!data.session) {
         showAuthScreen(true);
