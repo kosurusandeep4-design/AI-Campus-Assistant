@@ -31,7 +31,7 @@ function tokenize(value) {
         .match(/[a-z0-9]+/g) || [];
 }
 
-function retrieveCampusKnowledge(question, limit = 4) {
+function retrieveCampusKnowledge(question, limit = 6) {
     const tokens = [...new Set(tokenize(question)
         .map(normalizeToken)
         .filter((token) => token.length > 2 && !STOP_WORDS.has(token)))];
