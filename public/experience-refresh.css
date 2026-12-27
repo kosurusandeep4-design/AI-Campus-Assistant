@@ -1,0 +1,178 @@
+/* CampusAI visible experience refresh — 27 Dec 2026.
+   Deliberately high-contrast visual changes for the entry, auth and workspace screens.
+   Presentation only: no DOM hooks, IDs, API calls or application behavior are changed. */
+:root{
+  --refresh-blue:#315ee8;--refresh-cyan:#72e0df;--refresh-ink:#152744;
+  --refresh-muted:#71829c;--refresh-line:#dce6f3;--refresh-paper:#fff;
+}
+body{font-family:Inter,"Instrument Sans","Segoe UI",sans-serif;letter-spacing:-.012em}
+button{font-weight:650}
+.welcome-3d{
+  padding:clamp(24px,5vw,72px) clamp(24px,7vw,108px) 28px;
+  background:
+    radial-gradient(ellipse at 74% 44%,#244e91 0%,#112c57 25%,transparent 57%),
+    radial-gradient(ellipse at 12% 88%,#113d55 0%,transparent 40%),
+    linear-gradient(125deg,#050d1d 0%,#091a36 56%,#07162c 100%);
+}
+.welcome-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between}
+.welcome-brand{font-size:20px;font-weight:800;letter-spacing:-.8px}
+.welcome-brand span{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:9px;border:1px solid #a4d9ff44;border-radius:13px;color:#092343;background:linear-gradient(145deg,#8ce9e5,#78a7ff);box-shadow:0 10px 28px #5d9df044}
+.welcome-status{padding:10px 14px;border:1px solid #9abaff2b;border-radius:99px;color:#b6c9e8;background:#ffffff09;font-size:9px;font-weight:800;letter-spacing:.15em}
+.welcome-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);align-items:center;gap:4vw;flex:1;max-width:1440px;width:100%;margin:auto}
+.welcome-copy{max-width:680px;padding:30px 0}
+.welcome-kicker{display:flex;align-items:center;gap:10px;color:#a9c6ed;font-size:10px;font-weight:800;letter-spacing:.2em}
+.welcome-kicker span{width:24px;height:2px;background:var(--refresh-cyan);box-shadow:0 0 14px #72e0df99}
+.welcome-copy h1{margin:25px 0 19px;color:#f7faff;font-size:clamp(54px,7vw,96px);font-weight:780;letter-spacing:-.075em;line-height:.98}
+.welcome-copy h1 em{color:#82e1e4;font-style:normal}
+.welcome-copy>p{max-width:510px;color:#b2c3dc;font-size:clamp(14px,1.35vw,17px);line-height:1.85}
+.welcome-enter{display:inline-flex;align-items:center;gap:30px;min-height:54px;margin-top:25px;padding:0 22px;border:1px solid #a9c7ff55;border-radius:13px;color:#071b36;background:linear-gradient(110deg,#8ce7e5,#9cbaff);box-shadow:0 14px 35px #4b8eff36;font-size:13px;font-weight:800}
+.welcome-enter:hover{transform:translateY(-2px);box-shadow:0 19px 42px #4b8eff55}
+.welcome-enter span{font-size:19px}
+.welcome-trust{margin-top:22px;color:#8fa8ca;font-size:10px;letter-spacing:.04em}
+.welcome-trust span{margin-right:7px;color:#8ce7e5}
+.welcome-visual{position:relative;display:grid;place-items:center;min-height:min(68vh,650px)}
+.orb-core{width:clamp(150px,18vw,245px);height:clamp(150px,18vw,245px);border:1px solid #b8ddff65;border-radius:34%;background:radial-gradient(circle at 35% 25%,#c0ffff,#6cb8e9 28%,#376ee7 66%,#142f69);box-shadow:0 0 65px #58b8f866,0 0 150px #366ee955,inset 0 0 35px #fff8;transform:rotate(-12deg)}
+.orb-inner{display:grid;place-items:center;width:100%;height:100%;color:#fff;font-size:clamp(64px,8vw,108px);text-shadow:0 5px 30px #0b326b88}
+.orb-inner span{transform:rotate(12deg)}
+.orb-halo{width:min(42vw,510px);height:min(42vw,510px);border:1px solid #8dbaff2c;border-radius:50%;box-shadow:0 0 0 34px #8dbaff0b,0 0 0 78px #8dbaff08,0 0 0 130px #8dbaff05}
+.orb-ring{width:min(31vw,370px);height:min(31vw,370px);border-color:#a7e8ff80}
+.orbit-one{width:min(46vw,560px);height:min(21vw,250px);border-color:#9ac8ff35}
+.orbit-two{width:min(38vw,460px);height:min(17vw,205px);border-color:#77e4e366}
+.orbit-three{width:min(28vw,340px);height:min(13vw,155px);border-color:#a4baff55}
+.orb-caption{color:#c4d8f2;font-size:9px;font-weight:800;letter-spacing:.2em}
+.caption-top{top:19%;right:4%}.caption-bottom{bottom:18%;left:0}
+.welcome-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;gap:20px;padding-top:18px;border-top:1px solid #a8c9f21c;color:#7f99bc;font-size:8px;font-weight:750;letter-spacing:.17em}
+.auth-screen{
+  grid-template-columns:minmax(0,1fr) minmax(380px,470px);
+  gap:clamp(34px,7vw,110px);padding:clamp(24px,5vw,76px);
+  background:radial-gradient(ellipse at 14% 50%,#173b72 0,transparent 48%),radial-gradient(ellipse at 76% 6%,#243a76 0,transparent 37%),linear-gradient(125deg,#071329,#0b1d3b 58%,#08162d);
+}
+.auth-screen:before{opacity:.2;background-size:42px 42px}
+.auth-visual{max-width:780px;min-height:min(760px,88vh)}
+.auth-visual-copy h2{font-size:clamp(48px,6vw,78px);letter-spacing:-.075em}
+.auth-visual-copy h2 span{color:#82e1e4}
+.auth-visual-copy p{max-width:460px;font-size:14px}
+.auth-visual-kicker{color:#c3d6f2}
+.auth-orb-stage{min-height:390px}
+.auth-orb{width:clamp(140px,17vw,210px);height:clamp(140px,17vw,210px);border-radius:34%;transform:rotate(-12deg);background:radial-gradient(circle at 35% 25%,#d5ffff,#72b9ed 30%,#376ee7 70%,#132d63);box-shadow:0 0 65px #58b8f866,0 0 145px #366ee955,inset 0 0 35px #fff8}
+.auth-orb-glass{border-radius:inherit;background:linear-gradient(145deg,#ffffff30,#ffffff05)}
+.auth-orb-glass span{font-size:90px}
+.auth-orb-track{border-color:#9bcaff60}
+.auth-orb-chip{border-color:#b9d2f64a;color:#e2efff;background:#102849d9;box-shadow:0 12px 30px #020b1b66;backdrop-filter:blur(16px)}
+.auth-card{
+  width:100%;max-width:470px;padding:clamp(28px,3.3vw,44px);
+  border:1px solid #dbe6f5;border-radius:25px;
+  background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%);
+  box-shadow:0 34px 100px #020b206b,0 0 0 1px #ffffff18;
+}
+.auth-brand{font-size:21px}
+.auth-brand .brand-mark{box-shadow:0 8px 22px #4778f544}
+.auth-eyebrow{color:#4166d8;letter-spacing:.19em}
+.auth-card h1{font-size:clamp(30px,3vw,39px);letter-spacing:-.065em}
+.auth-card h1 span{color:#315ee8}
+.auth-intro{font-size:13px}
+.auth-form{gap:9px}
+.auth-form label{font-size:11px}
+.auth-form input{height:48px;border-color:#d7e1ef;border-radius:11px;background:#fff;font-size:13px}
+.auth-form input:focus{border-color:#7193ef;box-shadow:0 0 0 4px #315ee817;outline:0}
+.auth-submit{height:49px;border-radius:11px;background:linear-gradient(110deg,#315ee8,#596de9);box-shadow:0 10px 24px #315ee83a}
+.google-submit,.guest-submit{height:47px;border-radius:11px}
+.google-submit{border:1px solid #dce5f1;color:#334762;background:#fff}
+.auth-links button{font-size:11px}
+.auth-message{font-size:11px}
+.app-shell{background:linear-gradient(135deg,#f7f9ff 0%,#eef3fb 52%,#f8faff 100%)}
+.sidebar{
+  width:260px;padding:25px 16px 18px;
+  background:linear-gradient(165deg,#08172f 0%,#102849 60%,#123a58 100%);
+  border-right:1px solid #1c3859;
+}
+.main-content{margin-left:260px}
+.brand{padding-bottom:28px}
+.brand-mark{width:41px;height:41px;border-radius:14px}
+.sidebar .new-chat-button{min-height:49px;border-radius:13px;background:linear-gradient(110deg,#315ee8,#4e83f6);box-shadow:0 10px 25px #315ee84a}
+.sidebar .search-wrap{border-radius:12px}
+.sidebar .nav-item{min-height:45px;border-radius:11px}
+.topbar{height:72px;padding:0 clamp(20px,4vw,58px);background:#ffffffeb;border-color:#e1e8f3}
+.page-content{width:min(100% - 84px,1340px);padding:38px 0 44px}
+.welcome-section{
+  min-height:310px;padding:46px 48px;border:1px solid #1a3d68;border-radius:27px;
+  background:radial-gradient(ellipse at 80% 8%,#6a9bff48 0,transparent 34%),radial-gradient(ellipse at 67% 110%,#2d9eaa88 0,transparent 40%),linear-gradient(118deg,#08172f,#102b50 58%,#12415c);
+  box-shadow:0 30px 75px #102d501f;
+}
+.welcome-section:before{opacity:.3;background-size:32px 32px}
+.welcome-copy h1{max-width:720px;font-size:clamp(40px,4.6vw,64px);letter-spacing:-.07em}
+.welcome-copy h1 em{color:#83e2e5}
+.welcome-copy p{max-width:560px;color:#c0cde0;font-size:14px}
+.welcome-copy .eyebrow{color:#a9c9f4}
+.hero-proof{flex-basis:220px;padding:22px;border-color:#ffffff35;border-radius:20px;background:linear-gradient(145deg,#ffffff22,#ffffff08)}
+.hero-proof-title{font-size:9px;color:#e1edff}
+.hero-proof-copy{font-size:17px}
+.student-hub{margin-top:32px;padding:30px;border-radius:25px;border-color:#dce6f3;box-shadow:0 18px 50px #18385a0c}
+.student-hub-heading h2{font-size:28px;letter-spacing:-.055em}
+.student-hub-heading p{font-size:13px}
+.hub-grid{gap:15px}
+.hub-card{min-height:192px;padding:22px;border-radius:19px;box-shadow:0 8px 24px #1832520a}
+.hub-card:hover{transform:translateY(-5px);box-shadow:0 22px 42px #18325219}
+.hub-icon{width:43px;height:43px;border-radius:14px}
+.hub-card strong{font-size:14px}
+.hub-card>span:not(.hub-icon){font-size:11px}
+.hub-card b{font-size:11px}
+.suggestions-section{margin-top:38px}
+.section-heading h2{font-size:20px}
+.suggestion-grid{gap:13px}
+.suggestion-card{min-height:118px;border-radius:17px;background:#ffffffed}
+.suggestion-card strong{font-size:12px}
+.suggestion-card>span:not(.suggestion-icon){font-size:10px}
+.chat-panel{margin-top:34px;border-radius:24px;box-shadow:0 22px 60px #18385a12}
+.chat-header{min-height:76px;padding:0 27px}
+.chat-messages{padding:34px;gap:23px}
+.composer-area{margin:0 22px 20px;padding:17px 19px;border-radius:18px}
+.send-button{min-height:36px;border-radius:11px}
+@media(max-width:980px){
+ .welcome-main{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:18px}
+ .welcome-copy h1{font-size:clamp(48px,7vw,72px)}
+ .auth-screen{grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:24px;padding:24px}
+ .auth-visual-copy h2{font-size:52px}
+ .page-content{width:calc(100% - 54px)}
+ .welcome-section{padding:35px}
+}
+@media(max-width:760px){
+ .welcome-3d{padding:20px 22px 18px}
+ .welcome-main{grid-template-columns:1fr;gap:0;align-content:center}
+ .welcome-visual{min-height:250px;max-height:32vh;order:-1}
+ .welcome-copy{padding:12px 0 0}
+ .welcome-copy h1{font-size:clamp(46px,12vw,70px)}
+ .welcome-copy>p{font-size:13px}
+ .auth-screen{grid-template-columns:minmax(0,440px);justify-content:center;padding:18px;overflow-y:auto}
+ .auth-visual{display:none}
+ .auth-card{justify-self:center;max-width:440px}
+ .main-content{margin-left:0}
+}
+@media(max-width:620px){
+ .topbar{height:62px;padding:0 13px}
+ .page-content{width:calc(100% - 24px);padding-top:15px}
+ .welcome-section{min-height:0;display:block;padding:26px 21px;border-radius:20px}
+ .welcome-copy h1{font-size:clamp(35px,9vw,48px);letter-spacing:-.065em}
+ .welcome-copy p{font-size:11px}
+ .hero-proof{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:2px 11px;margin:20px 0 0;padding:12px}
+ .hero-proof-mark{grid-row:span 2}.hero-proof-title{margin:0;font-size:7px}.hero-proof-copy{font-size:12px}
+ .hero-proof-line,.hero-proof-meta{display:none}
+ .student-hub{margin-top:18px;padding:18px 14px;border-radius:18px}
+ .student-hub-heading h2{font-size:19px}
+ .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .hub-card{min-height:165px;padding:13px;border-radius:14px}
+ .hub-card strong{font-size:11px}.hub-card>span:not(.hub-icon){font-size:9px}
+ .suggestions-section{margin-top:24px}
+ .section-heading h2{font-size:16px}
+ .suggestion-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .suggestion-card{min-height:104px;padding:12px 10px 10px 48px;border-radius:13px}
+ .chat-panel{min-height:440px;margin-top:22px;border-radius:17px}
+ .chat-header{min-height:61px;padding:0 12px}
+ .chat-messages{min-height:270px;max-height:56vh;padding:17px 12px}
+ .composer-area{margin:0 8px 10px;padding:11px}
+ .auth-card{padding:26px 21px;border-radius:19px}
+ .auth-card h1{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ .welcome-3d *,button,a{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
