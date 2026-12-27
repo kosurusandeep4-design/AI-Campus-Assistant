@@ -398,6 +398,16 @@ test("live web search sends grounded results to the AI and returns safe source l
     });
 });
 
+test("web-assisted answers keep only citations supplied by verified search results", () => {
+    const { sanitizeWebCitations } = require("../server");
+    const results = [{ title: "Official result", url: "https://example.com/official" }];
+    const answer = "Verified [official page](https://example.com/official), not [a fake source](https://fake.example/page) or https://unknown.example.";
+    const sanitized = sanitizeWebCitations(answer, results);
+    assert.match(sanitized, /\\[official page\\]\\(https:\\/\\/example\\.com\\/official\\)/);
+    assert.doesNotMatch(sanitized, /fake\\.example|unknown\\.example/);
+    assert.match(sanitized, /a fake source/);
+});
+
 test("live web search filters unsafe URLs and limits the number of sources", async () => {
     const { searchWeb } = require("../server");
     const results = await searchWeb("test", async () => ({
