@@ -495,3 +495,14 @@ test("citation sanitizer rejects HTTPS URLs with explicit empty credentials", ()
     assert.doesNotMatch(sanitized, /@example\.com/);
     assert.match(sanitized, /unsafe/);
 });
+
+
+test("frontend chat requests are cancelled and identity-checked across account switches", () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const frontend = fs.readFileSync(path.join(__dirname, "../public/script.js"), "utf8");
+    assert.match(frontend, /activeChatAbortController\?\.abort\(\)/);
+    assert.match(frontend, /signal: abortController\.signal/);
+    assert.match(frontend, /requestId !== activeChatRequestId/);
+    assert.match(frontend, /supabaseSession\?\.user\?\.id \|\| null\) !== requestUserId/);
+});
