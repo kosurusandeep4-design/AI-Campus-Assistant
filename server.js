@@ -63,7 +63,7 @@ async function verifySupabaseAccessToken(token, fetchImpl = globalThis.fetch) {
     }
 }
 
-const CAMPUS_FOLLOW_UP = /^(?:(?:and|but)\\b|what about\\b|how about\\b|how many\\b|how much\\b|when is\\b|where is\\b|who is\\b|tell me more\\b|more details\\b|can you explain\\b|does it\\b|is it\\b|are they\\b|do they\\b|there\\??$|why is that\\b|which one\\b|what are its\\b|what is its\\b)/i;
+const CAMPUS_FOLLOW_UP = /^(?:(?:and|but)\b|what about\b|how about\b|how many\b|how much\b|when is\b|where is\b|who is\b|tell me more\b|more details\b|can you explain\b|does it\b|is it\b|are they\b|do they\b|there\??$|why is that\b|which one\b|what are its\b|what is its\b)/i;
 
 function isCampusFactQuestion(question, history = []) {
     if (typeof question !== "string" || OTHER_INSTITUTION.test(question)) return false;
