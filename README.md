@@ -146,7 +146,11 @@ The current production service: [Open CampusAI](https://ai-campus-assistant-u8mh
 
 - Every `/api/chat` request requires a valid Supabase Auth access token, including anonymous guest sessions.
 - The server validates tokens with Supabase Auth before invoking Gemini.
-- Private conversation and message rows are protected by owner-based Row Level Security policies. Active shared links are intentionally readable through their share token; owner controls remain restricted.
+- Private conversation and message rows are protected by owner-based Row Level Security policies. Guest sessions use Supabase's `authenticated` role too, but each row is restricted to the matching `auth.uid()`; do not weaken these owner checks to silence generic anonymous-access warnings.
+- Shared-conversation rows cannot be enumerated by anonymous clients. Public links are resolved through the narrow `get_shared_conversation(p_share_token)` RPC, which returns only the active, unexpired snapshot matching the supplied high-entropy token. Direct anonymous table SELECT is revoked; owners retain access to their own share records.
+- The share lookup RPC is intentionally `SECURITY DEFINER` so public link visitors can retrieve a snapshot without direct table access. It uses an empty `search_path`, fully qualified table references, returns no token metadata, and grants execution only to the `anon` and `authenticated` roles. Supabase's generic SECURITY DEFINER advisor warning is expected for this capability-link design and should be reviewed if the sharing model changes.
+- Supabase-managed Realtime tables are not modified by the app's schema migrations.
+- The Supabase leaked-password-protection advisor warning remains unresolved; verify feature availability and plan requirements before changing the free-tier configuration.
 - API credentials remain server-side. The browser uses only the Supabase publishable key.
 - Request bodies and question lengths are limited.
 - Chat requests are rate-limited per IP and per authenticated account. The in-memory limiter resets on restart and is per instance; use a shared store before scaling to multiple instances.
@@ -158,7 +162,7 @@ The current production service: [Open CampusAI](https://ai-campus-assistant-u8mh
 
 - Complete a real cross-browser history-sync check with the same non-guest account.
 - Live-test email sign-in, account creation and password recovery.
-- Continue mobile, keyboard and screen-reader checks across browsers.
+- Complete hands-on mobile, keyboard and screen-reader checks across physical devices and browsers.
 - Periodically review official VIIT source pages and refresh the curated snapshot when facts change.
 - Expand automated frontend and Supabase integration coverage without introducing paid dependencies.
 
