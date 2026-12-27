@@ -571,7 +571,7 @@ fileInput.addEventListener("change", async () => {
             savedIndicator.textContent = file.name + " is larger than 150 KB";
             continue;
         }
-        if (!/\\.(txt|md|csv|json|js|ts|py|html|css|xml|log)$/i.test(file.name)) {
+        if (!/\.(txt|md|csv|json|js|ts|py|html|css|xml|log)$/i.test(file.name)) {
             savedIndicator.textContent = "Use text, code, CSV or JSON files";
             continue;
         }
@@ -603,7 +603,7 @@ async function sendMessage(prefilledQuestion) {
     const typedQuestion = (typeof prefilledQuestion === "string" ? prefilledQuestion : input.value).trim();
     if (!typedQuestion && !selectedAttachments.length) { input.focus(); return; }
     const attachmentContext = selectedAttachments.map((file) =>
-        "\\n\\n[Attached file: " + file.name + "]\\n" + file.content
+        "\n\n[Attached file: " + file.name + "]\n" + file.content
     ).join("");
     const question = (typedQuestion || "Please review the attached file(s).") + attachmentContext;
     if (question.length > 17000) {
