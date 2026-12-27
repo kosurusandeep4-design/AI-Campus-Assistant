@@ -1,34 +1,68 @@
 # CampusAI — Your smarter campus companion
 
-CampusAI is a student-focused assistant for learning, study planning, exam preparation, productivity and career readiness.
+CampusAI is a student-focused AI workspace for learning, study planning, exam preparation, writing, coding, productivity and career readiness. It combines a general-purpose Gemini assistant with a curated, source-linked knowledge snapshot for Vignan's Institute of Information Technology (VIIT).
 
-## Current experience
+## Live application
 
-- Responsive workspace with a compact sidebar, quick prompts and a dedicated chat area.
-- Study, exam preparation, subject explanation and career prompt cards.
-- Chat conversation context for follow-up questions during the current session.
-- Browser voice input where supported and optional spoken answers.
-- Accessible focus states, keyboard submission, mobile navigation and reduced-motion support.
-- Server-side Gemini integration; the API key is never sent to the browser.
-- A health endpoint for deployment monitoring.
+**Production:** https://ai-campus-assistant-u8mh.onrender.com
+
+The production web service currently runs on Render's free plan. Free instances may sleep after inactivity and take time to wake; this is suitable for a demo, not guaranteed always-on hosting.
+
+## Features
+
+- **3D welcome and sign-in experience:** animated CSS-based visual design with reduced-motion support and no 3D runtime dependency.
+- **Authentication:** email sign-in, account creation, password recovery, Google sign-in and guest access through Supabase Auth.
+- **AI chat:** general-purpose responses powered by Gemini, with recent conversation context for natural follow-ups.
+- **Campus knowledge:** locally retrieved VIIT facts with links to the official pages used as sources. Unsupported or changing facts are not invented.
+- **Optional live search:** when configured, Firecrawl search results can be supplied as untrusted reference material and returned as source links.
+- **Conversation management:** create, search, rename, reopen, delete, export and import conversations.
+- **Cloud history:** account conversations automatically sync to Supabase; a regular account can access its history from another browser or device. Guest history is tied to that anonymous guest session and should be treated as device/browser-specific.
+- **Voice:** browser speech recognition where supported and optional spoken responses.
+- **Responsive workspace:** mobile navigation, keyboard-friendly controls, accessible status messages and reduced-motion support.
+
+## Architecture
+
+```text
+Browser
+  ├─ Supabase Auth (email, Google, anonymous guest)
+  ├─ Local conversation cache + export/import
+  └─ Express API (Bearer access token)
+       ├─ Supabase Auth: validate the access token
+       ├─ Gemini: generate general-purpose answers
+       ├─ Optional Firecrawl: live web search
+       └─ Local VIIT knowledge JSON: curated campus answers
+
+Supabase Database
+  ├─ conversations
+  ├─ messages
+  └─ shared_conversations
+       └─ Row Level Security limits private rows to their owner
+```
+
+The browser sends the current Supabase access token with chat requests. The server verifies it with Supabase Auth before using the AI provider. Gemini provider-side conversation storage is disabled; CampusAI manages chat history in the browser and, for authenticated sessions, in Supabase.
 
 ## Official VIIT campus knowledge
 
-CampusAI now includes a small, curated knowledge snapshot based on public pages from Vignan's Institute of Information Technology (VIIT): institution overview, academic infrastructure, programmes, hostels, transport, IT infrastructure and administration contacts. Institution-specific answers are retrieved from these entries and include clickable official source links. The retrieval runs locally with Node.js and adds no paid service or database.
+The curated snapshot is based on public pages from [Vignan's Institute of Information Technology](https://vignaniit.edu.in/), including institution overview, academic infrastructure, programmes, hostels, transport, IT infrastructure, library resources, sports, student clubs and administration contacts.
 
-The snapshot was reviewed on 2026-12-27. It is **not a live website crawler**: college pages can change, so the data file must be reviewed and refreshed periodically. Fees, current admission notices, exam timetables, attendance rules, live bus availability and other facts not covered by the snapshot are not guessed; CampusAI directs students to the official site instead.
+- Source data: `data/college-knowledge.json`
+- Retrieval and answer formatting: `knowledge.js`
+- Last reviewed: **2026-12-27**
 
-Knowledge source: [Vignan's Institute of Information Technology](https://vignaniit.edu.in/). The curated entries and their source URLs are in `data/college-knowledge.json`, with retrieval in `knowledge.js`.
+This is a reviewed snapshot, **not a live website crawler**. College pages can change, so the data and source links should be checked periodically. Fees, current admission notices, exam timetables, attendance rules, live bus availability and other unsupported or changing facts are not guessed. CampusAI should direct students to the official site when it cannot verify an answer.
+
+The assistant distinguishes Vignan's VIIT in Visakhapatnam from Vishwakarma Institute of Information Technology in Pune.
 
 ## Requirements
 
 - Node.js 22 or later
 - npm
 - A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
+- The configured Supabase project for authentication and cloud history
 
 ## Run locally
 
-1. Clone the repository.
+1. Clone this repository.
 2. Install dependencies:
 
    ```bash
@@ -37,7 +71,7 @@ Knowledge source: [Vignan's Institute of Information Technology](https://vignani
 
 3. Copy `.env.example` to `.env`.
 4. Add your Gemini API key to `.env`.
-5. Start the application:
+5. Start the server:
 
    ```bash
    npm start
@@ -45,21 +79,35 @@ Knowledge source: [Vignan's Institute of Information Technology](https://vignani
 
 6. Open [http://localhost:3000](http://localhost:3000).
 
-The application can start without a Gemini key so the homepage and health check remain available. General AI chat requests return a configuration message until the key is set. The deterministic campus-information safety response does not require a Gemini key.
+The server can start without a Gemini key so the welcome page and `/health` endpoint remain available. General AI chat requests return a configuration error until the key is set. Curated campus answers do not require a Gemini key.
+
+The included frontend and backend default to the CampusAI Supabase project. If you use a different Supabase project, update the public Supabase URL and publishable-key constants in `public/script.js` as well as the server-side `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables. Never put a Supabase secret/service-role key in browser code.
 
 ## Configuration
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | For general AI chat | Server-side Google AI Studio API key |
-| `GEMINI_MODEL` | No | Model ID; defaults to `gemini-3.5-flash-lite` |
-| `SUPABASE_URL` | No | Supabase project URL; defaults to the CampusAI production project |
-| `SUPABASE_PUBLISHABLE_KEY` | No | Supabase publishable key; defaults to the public key used by the frontend |
-| `COLLEGE_NAME` | No | Institution label for user-facing campus-data limitation messages; does not create a knowledge base |
-| `PORT` | No | Port; defaults to `3000` locally |
+| `GEMINI_MODEL` | No | Gemini model ID; defaults to `gemini-3.5-flash-lite` |
+| `SUPABASE_URL` | No | Server-side Supabase project URL; defaults to the CampusAI project |
+| `SUPABASE_PUBLISHABLE_KEY` | No | Public Supabase publishable key; defaults to the CampusAI project key |
+| `FIRECRAWL_API_KEY` | For authenticated live search | Optional Firecrawl API key for live web search |
+| `PORT` | No | Port; defaults to `3000` locally; Render sets it automatically |
 | `NODE_ENV` | No | Runtime environment |
 
-Never commit `.env` or expose the API key in frontend files.
+Keep `.env` out of version control. Never commit Gemini or Firecrawl API keys, Supabase secret keys, OAuth client secrets or other credentials. A publishable Supabase key is intended for public clients; database access must still be protected by RLS.
+
+### Supabase authentication setup
+
+For a separately configured Supabase project:
+
+1. Enable email authentication and anonymous sign-ins.
+2. Configure Google as an OAuth provider if Google sign-in is required.
+3. Add the app's deployed URL and local development URL to the Supabase Auth redirect allow-list.
+4. In Google Cloud, add the app URL as an authorized JavaScript origin and the Supabase callback URL as an authorized redirect URI.
+5. Keep the Google OAuth client secret in Supabase provider settings, never in this repository.
+
+Supabase dashboard: [Auth providers](https://supabase.com/dashboard/project/nrchzmaolpgghuivpuul/auth/providers) · [URL configuration](https://supabase.com/dashboard/project/nrchzmaolpgghuivpuul/auth/url-configuration)
 
 ## Tests
 
@@ -69,53 +117,51 @@ Run the built-in Node.js test suite:
 npm test
 ```
 
-Tests use a fake AI client and do not consume Gemini quota. They cover the health endpoint, redesigned homepage, request validation, campus-fact safeguards, conversation-context handling, missing AI configuration and the AI response contract.
+The tests use fake AI and authentication clients, so they do not consume Gemini quota or require a live user account. Coverage includes:
+
+- Health endpoint, homepage delivery and security headers.
+- Content Security Policy and the external-script-only welcome interaction.
+- Supabase access-token validation, missing/invalid tokens and service outages.
+- Per-IP and per-account rate limits.
+- Request validation, conversation context and AI response handling.
+- Curated campus retrieval, institution disambiguation and unknown-fact safeguards.
+- Live-search URL filtering and source handling.
+
+GitHub Actions runs dependency installation, frontend JavaScript syntax checks and the test suite on changes.
 
 ## Deploy on Render
 
-This repository includes a `render.yaml` Blueprint for a free Render web service.
+The repository includes a `render.yaml` Blueprint for a free Node.js web service.
 
-1. Open [Render](https://render.com/) and connect your GitHub account.
-2. Create or open the Blueprint for this repository.
-3. The existing service is configured to deploy from `feature/production-readiness`; merge approved changes into that branch to update it.
-4. Add `GEMINI_API_KEY` as a secret environment variable in the Render dashboard.
-5. Deploy and wait for the health check to pass.
-6. Open the `onrender.com` URL shown by Render.
+The existing production service is configured to auto-deploy from **`feature/production-readiness`**. The GitHub default branch is **`main`**; merging into `main` alone does not update the current Render service. To release an application change, merge the approved change into the Render-tracked branch and wait for the deploy to reach **Live**.
 
-Render free web services can sleep after inactivity and may take time to wake. Free hosting is suitable for a demo, not a guaranteed always-on production service.
+1. Connect the repository in [Render](https://render.com/).
+2. Configure `GEMINI_API_KEY` as a secret environment variable.
+3. Confirm the service uses `npm ci`, `npm start` and the `/health` health-check path.
+4. Wait for the deployment to become live and verify the application.
+
+The current production service: [Open CampusAI](https://ai-campus-assistant-u8mh.onrender.com) · [Render dashboard](https://dashboard.render.com/web/srv-dco7du4ipgvc73eia78g).
 
 ## Security and reliability
 
-- The chat API requires a valid Supabase Auth access token, including for anonymous guest sessions; the server verifies it with Supabase Auth before calling the AI provider.
-- API credentials stay on the server.
+- Every `/api/chat` request requires a valid Supabase Auth access token, including anonymous guest sessions.
+- The server validates tokens with Supabase Auth before invoking Gemini.
+- Private conversation and message rows are protected by owner-based Row Level Security policies. Active shared links are intentionally readable through their share token; owner controls remain restricted.
+- API credentials remain server-side. The browser uses only the Supabase publishable key.
 - Request bodies and question lengths are limited.
-- The chat endpoint has in-memory per-IP and per-authenticated-account rate limits, so changing IP addresses does not bypass the account quota.
-- Student questions, API keys and raw provider responses are not written to application logs.
-- Conversation context is limited to a small recent window and is sent only to the configured AI endpoint to answer the current chat.
-- The rate limiter is per instance and resets when the service restarts; use a shared store if the application later scales to multiple instances.
+- Chat requests are rate-limited per IP and per authenticated account. The in-memory limiter resets on restart and is per instance; use a shared store before scaling to multiple instances.
+- The app avoids logging student prompts, credentials and raw provider responses.
+- Recent chat context is bounded before being sent to Gemini; provider-side conversation storage is disabled.
+- The content security policy blocks inline scripts; frontend interactions live in external scripts.
 
-## Next product phase
+## Current follow-up work
 
-1. Connect an approved, source-tracked campus knowledge base.
-2. Add retrieval tests for college-specific facts and source citations.
-3. Add privacy controls and optional conversation export.
-4. Expand accessibility and cross-browser voice testing.
-5. Add monitoring and broader integration tests.
+- Complete a real cross-browser history-sync check with the same non-guest account.
+- Live-test email sign-in, account creation and password recovery.
+- Continue mobile, keyboard and screen-reader checks across browsers.
+- Periodically review official VIIT source pages and refresh the curated snapshot when facts change.
+- Expand automated frontend and Supabase integration coverage without introducing paid dependencies.
 
+## Free-service approach
 
-## General-purpose assistant and chat history
-
-CampusAI is designed as a friendly general-purpose assistant for learning, writing, coding, planning and everyday questions. Its curated Vignan's Institute of Information Technology knowledge is used only when a question clearly refers to that institution. The assistant must not confuse Vignan's VIIT in Visakhapatnam with Vishwakarma Institute of Information Technology in Pune.
-
-### Conversation history
-
-- Conversations are saved in the current browser using localStorage.
-- Users can start a new chat, search saved chats, reopen previous conversations, rename them and delete them.
-- When a previous conversation is reopened, its recent messages are sent as context so follow-up questions can continue naturally.
-- Up to 50 conversations are retained in the browser.
-- This is device/browser-local storage: history does not sync across browsers or devices and may be lost if the browser's site data is cleared.
-- The server does not persist provider-side conversation state; requests use the selected conversation's recent history and Gemini storage is disabled.
-
-### Free-service approach
-
-The existing Google AI Studio Gemini API integration remains configurable through `GEMINI_API_KEY` and `GEMINI_MODEL`. No paid database, hosted vector store or additional paid service is required for local chat history. Google AI Studio quotas and model availability are controlled by Google and can change; check its current terms before relying on a free quota.
+The application code and current dependencies do not require a paid subscription to run locally. Render, Gemini, Supabase and optional Firecrawl quotas, availability and free-tier limits are controlled by their providers and can change. Check current provider terms before relying on a free quota; no free-tier allowance is guaranteed indefinitely.
