@@ -12,11 +12,13 @@ CampusAI is a student-focused assistant for learning, study planning, exam prepa
 - Server-side Gemini integration; the API key is never sent to the browser.
 - A health endpoint for deployment monitoring.
 
-## Important campus-information limitation
+## Official VIIT campus knowledge
 
-CampusAI does **not** currently have a verified college knowledge base or live connection to an institution's official website. It must not invent college facilities, fees, transport routes, contacts, notices, policies, schedules or placement statistics. Requests for these facts receive a clear explanation that verified campus information is not connected yet.
+CampusAI now includes a small, curated knowledge snapshot based on public pages from Vignan's Institute of Information Technology (VIIT): institution overview, academic infrastructure, programmes, hostels, transport, IT infrastructure and administration contacts. Institution-specific answers are retrieved from these entries and include clickable official source links. The retrieval runs locally with Node.js and adds no paid service or database.
 
-To provide reliable institution-specific answers in a future phase, add an approved knowledge source (for example, official college documents or pages), track source URLs and update dates, and retrieve relevant passages before generating an answer. Do not treat a model's general knowledge as an official campus source.
+The snapshot was reviewed on 2026-12-27. It is **not a live website crawler**: college pages can change, so the data file must be reviewed and refreshed periodically. Fees, current admission notices, exam timetables, attendance rules, live bus availability and other facts not covered by the snapshot are not guessed; CampusAI directs students to the official site instead.
+
+Knowledge source: [Vignan's Institute of Information Technology](https://vignaniit.edu.in/). The curated entries and their source URLs are in `data/college-knowledge.json`, with retrieval in `knowledge.js`.
 
 ## Requirements
 
