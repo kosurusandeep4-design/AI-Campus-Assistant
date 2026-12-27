@@ -59,11 +59,11 @@ test("chat rejects questions that exceed the length limit", async () => {
         const response = await fetch(`${baseUrl}/api/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question: "a".repeat(2001) })
+            body: JSON.stringify({ question: "a".repeat(18001) })
         });
 
         assert.equal(response.status, 400);
-        assert.match((await response.json()).error, /2000 characters/i);
+        assert.match((await response.json()).error, /18000 characters/i);
     });
 });
 
