@@ -160,6 +160,10 @@ function createApp({
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("X-Frame-Options", "DENY");
         res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+        // Only send HSTS on HTTPS requests; never teach browsers to force HTTP local development.
+        if (req.secure) {
+            res.setHeader("Strict-Transport-Security", "max-age=31536000");
+        }
         res.setHeader("Permissions-Policy", "microphone=(self), camera=(), geolocation=()");
         res.setHeader(
             "Content-Security-Policy",
