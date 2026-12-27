@@ -80,7 +80,24 @@ themeToggle.addEventListener("click", () => {
 });
 
 
-const STORAGE_KEY = "campusai.conversations.v1";
+let STORAGE_KEY = "campusai.conversations.v1";
+const LEGACY_STORAGE_KEY = STORAGE_KEY;
+const STORAGE_MIGRATION_KEY = "campusai.storage-migrated.v1";
+let activeStorageUserId = null;
+function activateAccountStorage(userId) {
+    if (!userId || activeStorageUserId === userId) return;
+    const accountKey = LEGACY_STORAGE_KEY + "." + userId;
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!localStorage.getItem(accountKey) && legacy && localStorage.getItem(STORAGE_MIGRATION_KEY) !== "true") {
+        localStorage.setItem(accountKey, legacy);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        localStorage.setItem(STORAGE_MIGRATION_KEY, "true");
+    }
+    STORAGE_KEY = accountKey;
+    activeStorageUserId = userId;
+    conversations = loadConversations();
+    activeConversationId = null;
+}
 const MAX_CONVERSATIONS = 50;
 const MAX_CONTEXT_MESSAGES = 12;
 let conversations = loadConversations();
@@ -621,6 +638,7 @@ async function initializeAuth() {
         return;
     }
     supabaseSession = data.session;
+    activateAccountStorage(supabaseSession.user.id);
     showAuthScreen(false);
     setProfile(supabaseSession);
     try { await loadCloudConversations(); }
@@ -654,6 +672,7 @@ authForm.addEventListener("submit", async (event) => {
             return;
         }
         supabaseSession = result.data.session;
+        activateAccountStorage(supabaseSession.user.id);
         showAuthScreen(false);
         setProfile(supabaseSession);
         await loadCloudConversations();
@@ -671,6 +690,7 @@ guestSignInBtn.addEventListener("click", async () => {
         const { data, error } = await supabase.auth.signInAnonymously();
         if (error) throw error;
         supabaseSession = data.session;
+        activateAccountStorage(supabaseSession.user.id);
         showAuthScreen(false);
         setProfile(supabaseSession);
         await loadCloudConversations();
