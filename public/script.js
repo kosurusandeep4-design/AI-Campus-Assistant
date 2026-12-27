@@ -577,7 +577,7 @@ fileInput.addEventListener("change", async () => {
         }
         try {
             const content = await file.text();
-            selectedAttachments.push({ name: file.name, content: content.slice(0, 30000) });
+            selectedAttachments.push({ name: file.name, content: content.slice(0, 12000) });
         } catch {
             savedIndicator.textContent = "Couldn't read " + file.name;
         }
@@ -606,7 +606,7 @@ async function sendMessage(prefilledQuestion) {
         "\\n\\n[Attached file: " + file.name + "]\\n" + file.content
     ).join("");
     const question = (typedQuestion || "Please review the attached file(s).") + attachmentContext;
-    if (question.length > 1900) {
+    if (question.length > 17000) {
         savedIndicator.textContent = "Please use smaller files or less text";
         savedIndicator.classList.add("save-error");
         return;
@@ -668,7 +668,8 @@ async function sendMessage(prefilledQuestion) {
         loadingRow.remove();
         renderChat();
         if (autoReadEnabled) {
-            const latestAssistant = chat.querySelector(".assistant-message:last-of-type .message-actions button:last-child");
+            const speechButtons = chat.querySelectorAll(".assistant-message .message-actions button:last-child");
+            const latestAssistant = speechButtons[speechButtons.length - 1];
             if (latestAssistant) speakText(assistantMessage.content, latestAssistant);
         }
     } catch (error) {
