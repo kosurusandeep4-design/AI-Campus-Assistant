@@ -896,6 +896,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
         (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) {
         // Stop any in-flight chat belonging to the previous identity. Its
         // response must not be rendered or spoken in the next account's UI.
+        stopSpeech();
         ++activeChatRequestId;
         activeChatAbortController?.abort();
         activeChatAbortController = null;
