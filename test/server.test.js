@@ -67,7 +67,7 @@ test("chat rejects questions that exceed the length limit", async () => {
     });
 });
 
-test("chat refuses to invent college-specific facilities without verified campus data", async () => {
+test("chat answers campus facilities from official sources without calling AI", async () => {
     let aiWasCalled = false;
     const fakeClient = {
         interactions: {
