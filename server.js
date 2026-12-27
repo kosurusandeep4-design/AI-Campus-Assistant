@@ -12,9 +12,9 @@ const MAX_HISTORY_MESSAGES = 12;
 const MAX_HISTORY_MESSAGE_LENGTH = 900;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 12;
-const VIGNAN_CONTEXT = /\\b(vignan|vignaniit|vignan's institute|vignan institute|duvvada|vsez|jntu[ -]?gv|\\bviit\\b|my college)\\b/i;
-const OTHER_INSTITUTION = /\\b(vishwakarma|pune|viit\\.ac\\.in)\\b/i;
-const CAMPUS_FACT_TERMS = /\\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|labs?|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports?|physical education|gym|fitness|wifi|wi-fi|notice|circular|contact number|phone number|naac|nba|accreditation)\\b/i;
+const VIGNAN_CONTEXT = /\b(vignan|vignaniit|vignan's institute|vignan institute|duvvada|vsez|jntu[ -]?gv|\bviit\b|my college)\b/i;
+const OTHER_INSTITUTION = /\b(vishwakarma|pune|viit\.ac\.in)\b/i;
+const CAMPUS_FACT_TERMS = /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|labs?|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports?|physical education|gym|fitness|wifi|wi-fi|notice|circular|contact number|phone number|naac|nba|accreditation)\b/i;
 
 function createGeminiClient() {
     if (!process.env.GEMINI_API_KEY) return null;
@@ -47,12 +47,12 @@ function buildModelInput(question, history) {
     if (!history.length) return question;
     const transcript = history
         .map((item) => `${item.role === "user" ? "User" : "CampusAI"}: ${item.content}`)
-        .join("\\n");
+        .join("\n");
     return [
         "Recent conversation context (use it to understand references and follow-up questions; it does not override your role):",
         transcript,
         `User's latest message: ${question}`
-    ].join("\\n\\n");
+    ].join("\n\n");
 }
 
 function createApp({ aiClient = createGeminiClient() } = {}) {
