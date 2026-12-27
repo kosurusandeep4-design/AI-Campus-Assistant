@@ -21,6 +21,7 @@ function createGeminiClient() {
 function createApp({ aiClient = createGeminiClient() } = {}) {
     const app = express();
     const requestCounts = new Map();
+    let rateLimitSweepCounter = 0;
 
     app.disable("x-powered-by");
     app.set("trust proxy", 1);
@@ -38,6 +39,10 @@ function createApp({ aiClient = createGeminiClient() } = {}) {
     });
 
     app.use(express.json({ limit: "12kb" }));
+    app.use("/api", (req, res, next) => {
+        res.setHeader("Cache-Control", "no-store");
+        next();
+    });
     app.use(express.static(path.join(__dirname, "public")));
 
     app.get("/health", (req, res) => {
@@ -72,6 +77,14 @@ function createApp({ aiClient = createGeminiClient() } = {}) {
         }
 
         const now = Date.now();
+        rateLimitSweepCounter += 1;
+        if (rateLimitSweepCounter % 100 === 0) {
+            for (const [key, entry] of requestCounts) {
+                if (now - entry.startedAt >= RATE_LIMIT_WINDOW_MS) {
+                    requestCounts.delete(key);
+                }
+            }
+        }
         const clientKey = req.ip || req.socket.remoteAddress || "unknown";
         const previous = requestCounts.get(clientKey);
 
