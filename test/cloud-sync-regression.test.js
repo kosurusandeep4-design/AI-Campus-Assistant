@@ -69,3 +69,28 @@ test("delayed cloud history reads cannot replace another account's local chats",
     assert.match(load, /const userId = supabaseSession\?\.user\?\.id/);
     assert.equal((load.match(/supabaseSession\?\.user\?\.id !== userId/g) || []).length, 2);
 });
+
+
+test("cross-tab sign-in switches account storage before displaying chat history", () => {
+    const start = script.indexOf("let authAccountTransition = 0;");
+    const end = script.indexOf("\nfunction cleanTextForSpeech", start);
+    const listener = script.slice(start, end);
+    assert.match(listener, /const previousUserId = supabaseSession\?\.user\?\.id/);
+    assert.match(listener, /const nextUserId = session\?\.user\?\.id/);
+    assert.match(listener, /event === "SIGNED_IN"[\s\S]*?event === "SIGNED_OUT"/);
+    assert.ok(listener.indexOf("showAuthScreen(true)") < listener.indexOf("activateAccountStorage(nextUserId)"));
+    assert.match(listener, /activateAccountStorage\(nextUserId\)/);
+    assert.match(listener, /loadCloudConversations\(\)/);
+    assert.match(listener, /STORAGE_KEY = LEGACY_STORAGE_KEY/);
+    assert.match(listener, /conversations = \[\]/);
+    assert.match(listener, /activeConversationId = null/);
+});
+
+test("cross-tab auth transitions cancel pending cloud sync timers", () => {
+    const start = script.indexOf("let authAccountTransition = 0;");
+    const end = script.indexOf("\nfunction cleanTextForSpeech", start);
+    const listener = script.slice(start, end);
+    assert.match(listener, /if \(cloudSyncTimer !== null\)/);
+    assert.match(listener, /window\.clearTimeout\(cloudSyncTimer\)/);
+    assert.match(listener, /transition !== authAccountTransition/);
+});
