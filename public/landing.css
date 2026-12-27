@@ -228,3 +228,75 @@
     box-shadow:none !important;
   }
 }
+
+
+/* CampusAI login refresh: restore the real 3D orbital scene and make theme controls
+   available before authentication. These rules intentionally follow all legacy overrides. */
+.lp-theme-toggle,.auth-theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;
+  padding:0 13px;border:1px solid #dbe3f3;border-radius:12px;
+  color:#33466b;background:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 5px 16px #14244a12;transition:background .2s,border-color .2s,color .2s,transform .2s;
+}
+.lp-theme-toggle:hover,.auth-theme-toggle:hover{transform:translateY(-1px);border-color:#8ea7ef}
+.lp-nav .lp-theme-toggle{margin-left:8px;flex:none}
+.auth-card-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#authScreen .lp-back{margin:0!important}
+#authScreen :is(.auth-orb-stage,.auth-visual-grid,.auth-visual-kicker,.auth-visual-eyebrow){display:initial!important}
+#authScreen .auth-visual-grid{display:block!important}
+#authScreen .auth-visual-kicker{display:flex!important}
+#authScreen .auth-visual-eyebrow{display:block!important}
+#authScreen .auth-orb-stage{display:grid!important;min-height:300px!important;height:clamp(280px,40vh,420px)!important}
+#authScreen .auth-visual{display:flex!important;min-height:min(760px,88vh)!important;overflow:visible!important}
+#authScreen .auth-orb{filter:drop-shadow(0 24px 35px #06132e88)}
+#authScreen .auth-visual-copy{margin-top:4px}
+:root[data-theme="dark"] .lp-theme-toggle,
+:root[data-theme="dark"] .auth-theme-toggle{
+  color:#e7efff;background:#17263d;border-color:#3a4f70;box-shadow:0 6px 20px #0005;
+}
+:root[data-theme="dark"] #authScreen{
+  background:radial-gradient(ellipse at 16% 20%,#172d50 0,transparent 43%),radial-gradient(ellipse at 88% 82%,#28204c 0,transparent 38%),#070e19!important;
+}
+:root[data-theme="dark"] #authScreen .auth-card{
+  background:linear-gradient(150deg,#172740,#0f1a2c)!important;border-color:#344b6c!important;
+  box-shadow:0 30px 90px #0009!important;color:#eef4ff!important;
+}
+:root[data-theme="dark"] #authScreen .auth-visual{
+  background:radial-gradient(ellipse at 50% 36%,#1b3970 0,transparent 52%),linear-gradient(145deg,#0b1730,#101a35 58%,#17142f)!important;
+  border:1px solid #526da844!important;border-radius:30px!important;
+  box-shadow:inset 0 1px #ffffff12,0 28px 90px #0008!important;
+}
+:root[data-theme="dark"] #authScreen .auth-visual-grid{
+  border-color:#86a9f12b!important;background:radial-gradient(ellipse at 52% 42%,#4269b533,transparent 60%)!important;
+}
+:root[data-theme="dark"] #authScreen .auth-orb-track{border-color:#8eafff75!important}
+:root[data-theme="dark"] #authScreen .auth-track-three{border-color:#5f83d85c!important}
+:root[data-theme="dark"] #authScreen .auth-orb-chip{background:#172b49eF!important;border-color:#7899d866!important;color:#edf4ff!important}
+:root[data-theme="dark"] #authScreen .auth-orb-glass{background:linear-gradient(145deg,#b7d4ff55,#172e68bb)!important}
+:root[data-theme="dark"] #authScreen .auth-visual-copy p{color:#c0cde4!important}
+:root[data-theme="dark"] #authScreen .auth-visual-footer{color:#92a9d0!important}
+@media(max-width:820px){
+  #authScreen{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;padding:18px!important;align-items:start!important;align-content:start!important}
+  #authScreen .auth-visual{order:-1!important;display:flex!important;width:100%!important;max-width:620px!important;min-height:260px!important;margin:0 auto!important;padding:20px 18px!important;border-radius:22px!important}
+  #authScreen .auth-orb-stage{height:205px!important;min-height:205px!important;margin:0 auto!important}
+  #authScreen .auth-orb{width:clamp(112px,27vw,155px)!important}
+  #authScreen .auth-orb-track{width:clamp(170px,44vw,250px)!important}
+  #authScreen .auth-track-two{width:clamp(145px,37vw,215px)!important}
+  #authScreen .auth-track-three{width:clamp(205px,53vw,300px)!important}
+  #authScreen .auth-chip-one{top:5%!important;right:0!important}
+  #authScreen .auth-chip-two{bottom:4%!important;left:0!important}
+  #authScreen .auth-visual-copy{padding:0 4%!important;text-align:center!important}
+  #authScreen .auth-visual-copy h2{font-size:clamp(25px,6vw,34px)!important;margin:6px 0!important}
+  #authScreen .auth-visual-copy p,#authScreen .auth-feature-pills,#authScreen .auth-visual-footer{display:none!important}
+  #authScreen .auth-card{order:1!important;width:100%!important;max-width:480px!important;min-height:0!important;margin:0 auto!important;padding:22px!important;border:1px solid #dbe3f3!important;border-radius:20px!important;box-shadow:0 16px 45px #15294a20!important}
+  #authScreen .auth-card-topline{margin-bottom:12px}
+}
+@media(max-width:480px){
+  #authScreen .auth-visual{min-height:225px!important;padding:14px!important}
+  #authScreen .auth-orb-stage{height:175px!important;min-height:175px!important}
+  #authScreen .auth-card{padding:18px!important}
+  .lp-theme-toggle{min-height:38px;padding:0 10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #authScreen .auth-orb,#authScreen .auth-orb-track,#authScreen .auth-orb-glow,#authScreen .auth-orb-chip{animation:none!important}
+}
