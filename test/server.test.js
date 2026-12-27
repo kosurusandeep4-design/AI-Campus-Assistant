@@ -112,6 +112,7 @@ test("hostel and course questions retrieve the matching official pages", () => {
     const { retrieveCampusKnowledge } = require("../knowledge");
     assert.ok(retrieveCampusKnowledge("What hostel facilities are available?").some((item) => item.url.endsWith("/hostels")));
     assert.ok(retrieveCampusKnowledge("Which engineering courses and branches are offered?").some((item) => item.url.endsWith("/courses-offered")));
+    assert.ok(retrieveCampusKnowledge("What sports facilities are available?").some((item) => item.url.endsWith("/physical-education")));
 });
 
 test("campus fact detection does not block ordinary study questions", () => {
