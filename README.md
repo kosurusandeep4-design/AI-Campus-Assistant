@@ -18,6 +18,8 @@ The production web service currently runs on Render's free plan. Free instances 
 - **Conversation management:** create, search, rename, reopen, delete, export and import conversations.
 - **Cloud history:** account conversations automatically sync to Supabase; a regular account can access its history from another browser or device. Guest history is tied to that anonymous guest session and should be treated as device/browser-specific.
 - **Voice:** browser speech recognition where supported and optional spoken responses.
+- **Student companion toolkit:** AI study tutoring, interactive one-question-at-a-time quizzes, local PDF/text note extraction with AI summaries and flashcards, a private study planner, campus-information shortcuts and a learning-activity snapshot.
+- **Private study planning:** planner tasks and learning activity are stored in browser local storage under an account-scoped key; study documents are extracted locally and are sent to the AI only after the student chooses to review them.
 - **Responsive workspace:** mobile navigation, keyboard-friendly controls, accessible status messages and reduced-motion support.
 
 ## Architecture
@@ -118,6 +120,7 @@ npm test
 ```
 
 The tests use fake AI and authentication clients, so they do not consume Gemini quota or require a live user account. Coverage includes:
+- Student companion asset wiring, tool availability, account-scoped local planner storage and local-first notes extraction.
 
 - Health endpoint, homepage delivery and security headers.
 - Content Security Policy and the external-script-only welcome interaction.
