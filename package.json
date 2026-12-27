@@ -1,15 +1,24 @@
 {
   "name": "project-1",
   "version": "1.0.0",
-  "description": "",
-  "main": "script.js",
+  "description": "An AI-powered companion that helps students navigate campus life and academics.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --test"
   },
-  "keywords": [],
+  "keywords": [
+    "education",
+    "campus",
+    "student-assistant",
+    "gemini"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@google/genai": "^3.11.1",
     "dotenv": "^18.0.10",
