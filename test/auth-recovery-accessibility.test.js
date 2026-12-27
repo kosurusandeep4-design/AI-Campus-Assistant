@@ -81,23 +81,23 @@ test("a cross-tab sign-out before initial session restore still invalidates the 
 });
 
 test("authentication labels never parse HTML strings", () => {
-    assert.doesNotMatch(script, /\\.innerHTML\\s*=/);
+    assert.doesNotMatch(script, /\.innerHTML\s*=/);
     const start = script.indexOf("function setAuthMode(mode)");
-    const end = script.indexOf("\\nfunction setProfile", start);
+    const end = script.indexOf("\nfunction setProfile", start);
     const authMode = script.slice(start, end);
-    assert.match(authMode, /authTitle\\.replaceChildren\\(\\)/);
-    assert.match(authMode, /document\\.createElement\\("span"\\)/);
-    assert.match(authMode, /titleAccent\\.textContent/);
-    assert.match(authMode, /authSubmit\\.replaceChildren\\(\\)/);
+    assert.match(authMode, /authTitle\.replaceChildren\(\)/);
+    assert.match(authMode, /document\.createElement\("span"\)/);
+    assert.match(authMode, /titleAccent\.textContent/);
+    assert.match(authMode, /authSubmit\.replaceChildren\(\)/);
 });
 
 test("assistant Markdown is rendered with text nodes and HTTPS-only links", () => {
     const start = script.indexOf("function appendInlineMarkdown");
-    const end = script.indexOf("\\nfunction renderFormattedContent", start);
+    const end = script.indexOf("\nfunction renderFormattedContent", start);
     const renderer = script.slice(start, end);
-    assert.match(renderer, /document\\.createTextNode/);
-    assert.match(renderer, /node\\.textContent/);
-    assert.match(renderer, /https:\\\\/\\\\/[^\\s)]+/);
-    assert.match(renderer, /node\\.rel = "noopener noreferrer"/);
+    assert.match(renderer, /document\.createTextNode/);
+    assert.match(renderer, /node\.textContent/);
+    assert.match(renderer, /https:\/\/[^\s)]+/);
+    assert.match(renderer, /node\.rel = "noopener noreferrer"/);
     assert.doesNotMatch(renderer, /innerHTML/);
 });
