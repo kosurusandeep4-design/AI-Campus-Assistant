@@ -827,14 +827,14 @@ shareChatBtn.addEventListener("click", async () => {
 });
 supabaseClient.auth.onAuthStateChange((event, session) => {
     supabaseSession = session;
+    if (session) setProfile(session);
     if (event === "PASSWORD_RECOVERY") {
+        // Keep the password form visible; recovery sessions also carry a valid session.
         showAuthScreen(true);
         setAuthMode("recovery");
+        return;
     }
-    if (session) {
-        showAuthScreen(false);
-        setProfile(session);
-    }
+    if (session) showAuthScreen(false);
 });
 
 function cleanTextForSpeech(value) {
