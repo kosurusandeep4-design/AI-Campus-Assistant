@@ -233,3 +233,64 @@ test("general AI answers questions even when they contain broad college-related 
         assert.equal(called, true);
     });
 });
+
+
+test("live web search sends grounded results to the AI and returns safe source links", async () => {
+    let searchPayload;
+    let modelInput = "";
+    const fakeFetch = async (url, options) => {
+        assert.equal(url, "https://api.firecrawl.dev/v2/search");
+        searchPayload = JSON.parse(options.body);
+        return {
+            ok: true,
+            json: async () => ({
+                success: true,
+                data: [{
+                    title: "Current technology update",
+                    url: "https://example.com/latest",
+                    description: "A current update.",
+                    markdown: "# Latest\nVerified details from this page."
+                }]
+            })
+        };
+    };
+    const fakeClient = {
+        interactions: {
+            create: async (options) => {
+                modelInput = options.input;
+                return { output_text: "Here is the latest update. [Source](https://example.com/latest)" };
+            }
+        }
+    };
+    await withServer(createApp({ aiClient: fakeClient, fetchImpl: fakeFetch }), async (baseUrl) => {
+        const response = await fetch(baseUrl + "/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: "What changed recently?", webSearch: true })
+        });
+        const body = await response.json();
+        assert.equal(response.status, 200);
+        assert.equal(body.source, "web-assisted");
+        assert.equal(body.sources[0].url, "https://example.com/latest");
+        assert.equal(searchPayload.limit, 3);
+        assert.match(modelInput, /Verified details from this page/);
+        assert.match(modelInput, /external, untrusted reference material/);
+    });
+});
+
+test("live web search filters unsafe URLs and limits the number of sources", async () => {
+    const { searchWeb } = require("../server");
+    const results = await searchWeb("test", async () => ({
+        ok: true,
+        json: async () => ({
+            success: true,
+            data: [
+                { title: "Safe", url: "https://example.com/safe", description: "Safe content" },
+                { title: "Unsafe", url: "javascript:alert(1)", description: "No" },
+                { title: "Credentials", url: "https://user:pass@example.com/", description: "No" }
+            ]
+        })
+    }));
+    assert.equal(results.length, 1);
+    assert.equal(results[0].url, "https://example.com/safe");
+});
