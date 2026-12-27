@@ -48,3 +48,24 @@ test("local changes schedule a debounced cloud sync for signed-in and guest sess
     assert.match(save, /window\.clearTimeout\(cloudSyncTimer\)/);
     assert.match(save, /window\.setTimeout\([\s\S]*?syncCloudConversations\(\)/);
 });
+
+
+test("queued cloud uploads and deletes stop when the active account changes", () => {
+    const syncStart = script.indexOf("async function syncCloudConversations()");
+    const deleteStart = script.indexOf("\nasync function deleteCloudConversation", syncStart);
+    const deleteEnd = script.indexOf("\nasync function loadCloudConversations", deleteStart);
+    const sync = script.slice(syncStart, deleteStart);
+    const remove = script.slice(deleteStart, deleteEnd);
+    assert.match(sync, /if \(supabaseSession\?\.user\?\.id !== userId\) return/);
+    assert.match(sync, /if \(supabaseSession\?\.user\?\.id === userId\)\s*\{\s*savedIndicator\.textContent = "Synced to your account"/);
+    assert.match(remove, /if \(supabaseSession\?\.user\?\.id !== userId\) return/);
+    assert.match(remove, /if \(supabaseSession\?\.user\?\.id === userId\)\s*\{/);
+});
+
+test("delayed cloud history reads cannot replace another account's local chats", () => {
+    const start = script.indexOf("async function loadCloudConversations()");
+    const end = script.indexOf("\nasync function openSharedConversation", start);
+    const load = script.slice(start, end);
+    assert.match(load, /const userId = supabaseSession\?\.user\?\.id/);
+    assert.equal((load.match(/supabaseSession\?\.user\?\.id !== userId/g) || []).length, 2);
+});
