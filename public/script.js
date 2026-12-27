@@ -303,7 +303,19 @@ function renderMessage(message) {
         const speakButton = document.createElement("button");
         speakButton.type = "button";
         speakButton.textContent = "Read aloud";
-        speakButton.addEventListener("click", () => speakText(message.content));
+        speakButton.setAttribute("aria-label", "Read assistant response aloud");
+        if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+            speakButton.disabled = true;
+            speakButton.title = "Read aloud is not supported in this browser";
+        } else {
+            speakButton.addEventListener("click", () => {
+                if (activeSpeechButton === speakButton && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+                    stopSpeech();
+                } else {
+                    speakText(message.content, speakButton);
+                }
+            });
+        }
         actions.append(copyButton, speakButton);
         bubble.appendChild(actions);
     }
@@ -405,13 +417,117 @@ function renderHistory() {
     });
 }
 
-function speakText(text) {
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-IN";
-    speech.rate = 0.95;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(speech);
+let activeSpeechButton = null;
+let speechRunId = 0;
+
+function cleanTextForSpeech(value) {
+    return String(value || "")
+        .replace(/```[\\w-]*\\n?([\\s\\S]*?)```/g, "$1")
+        .replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1")
+        .replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/[^)]+\\)/g, "$1")
+        .replace(/https?:\\/\\/\\S+/g, "")
+        .replace(/^\\s{0,3}#{1,6}\\s+/gm, "")
+        .replace(/^\\s*[-*+]\\s+/gm, "")
+        .replace(/^\\s*\\d+[.)]\\s+/gm, "")
+        .replace(/^\\s*>\\s?/gm, "")
+        .replace(/\\*\\*(.*?)\\*\\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/\\*(.*?)\\*/g, "$1")
+        .replace(/_(.*?)_/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\\|/g, " ")
+        .replace(/[\\t ]+/g, " ")
+        .replace(/\\n{3,}/g, "\\n\\n")
+        .trim();
+}
+
+function splitSpeechIntoChunks(value, maxLength = 180) {
+    const sentences = value.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [value];
+    const chunks = [];
+    for (const sentence of sentences) {
+        let remaining = sentence.trim();
+        while (remaining.length > maxLength) {
+            let splitAt = remaining.lastIndexOf(" ", maxLength);
+            if (splitAt < Math.floor(maxLength * 0.55)) splitAt = maxLength;
+            chunks.push(remaining.slice(0, splitAt).trim());
+            remaining = remaining.slice(splitAt).trim();
+        }
+        if (remaining) chunks.push(remaining);
+    }
+    return chunks;
+}
+
+function stopSpeech() {
+    speechRunId += 1;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (activeSpeechButton) {
+        activeSpeechButton.textContent = "Read aloud";
+        activeSpeechButton.setAttribute("aria-label", "Read assistant response aloud");
+    }
+    activeSpeechButton = null;
+}
+
+function speakText(text, button) {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        if (button) button.textContent = "Audio unavailable";
+        return;
+    }
+
+    const cleanText = cleanTextForSpeech(text);
+    const chunks = splitSpeechIntoChunks(cleanText);
+    if (!chunks.length) {
+        button.textContent = "Nothing to read";
+        window.setTimeout(() => { button.textContent = "Read aloud"; }, 1600);
+        return;
+    }
+
+    stopSpeech();
+    const runId = speechRunId;
+    activeSpeechButton = button;
+    button.textContent = "Stop reading";
+    button.setAttribute("aria-label", "Stop reading aloud");
+
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find((item) => item.lang?.toLowerCase() === "en-in") ||
+        voices.find((item) => item.lang?.toLowerCase().startsWith("en-")) ||
+        voices.find((item) => item.lang?.toLowerCase() === "en");
+
+    let index = 0;
+    function speakNext() {
+        if (runId !== speechRunId || index >= chunks.length) {
+            if (runId === speechRunId) stopSpeech();
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(chunks[index]);
+        utterance.lang = voice?.lang || "en-IN";
+        if (voice) utterance.voice = voice;
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.onend = () => {
+            if (runId !== speechRunId) return;
+            index += 1;
+            speakNext();
+        };
+        utterance.onerror = (event) => {
+            if (runId !== speechRunId) return;
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+                button.textContent = "Audio unavailable";
+                button.title = "Your browser could not play speech. Check the device volume and browser sound settings.";
+                window.setTimeout(() => {
+                    if (activeSpeechButton === button) stopSpeech();
+                    button.textContent = "Read aloud";
+                }, 2200);
+            } else {
+                stopSpeech();
+            }
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Chrome can occasionally ignore the first utterance immediately after cancel().
+    window.setTimeout(() => {
+        if (runId === speechRunId) speakNext();
+    }, 100);
 }
 
 function resizeInput() {
@@ -501,7 +617,7 @@ function startNewChat() {
     activeConversationId = null;
     input.value = "";
     resizeInput();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopSpeech();
     renderChat();
     closeMobileMenu();
     input.focus();
