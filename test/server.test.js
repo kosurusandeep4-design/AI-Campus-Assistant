@@ -438,3 +438,45 @@ test("homepage enforces the content security policy and keeps scripts external",
         assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i);
     });
 });
+test("VIIT NAAC grade retrieval uses the official A+ accreditation details", () => {
+    const { retrieveCampusKnowledge } = require("../knowledge");
+    const results = retrieveCampusKnowledge("What is the NAAC grade and CGPA of VIIT?");
+    assert.ok(results.some((item) =>
+        item.url === "https://vignaniit.edu.in/naac" &&
+        /A\+ grade/i.test(item.content) &&
+        /3\.40 out of 4\.00/.test(item.content) &&
+        /11 July 2029/.test(item.content)
+    ));
+});
+
+test("VIIT NAAC questions return the verified accreditation answer without calling AI", async () => {
+    let aiWasCalled = false;
+    const fakeClient = {
+        interactions: {
+            create: async () => {
+                aiWasCalled = true;
+                return { output_text: "Unverified answer." };
+            }
+        }
+    };
+    await withServer(createTestApp({ aiClient: fakeClient }), async (baseUrl) => {
+        const response = await fetch(`${baseUrl}/api/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${TEST_ACCESS_TOKEN}`
+            },
+            body: JSON.stringify({ question: "What is the NAAC grade of VIIT?" })
+        });
+        const body = await response.json();
+        assert.equal(response.status, 200);
+        assert.equal(body.source, "official-campus-knowledge-base");
+        assert.match(body.answer, /A\+ grade/i);
+        assert.match(body.answer, /3\.40 out of 4\.00/);
+        assert.match(body.answer, /11 July 2029/);
+        assert.ok(body.sources.some((source) => source.url === "https://vignaniit.edu.in/naac"));
+        assert.equal(aiWasCalled, false);
+    });
+});
+
+
