@@ -11,6 +11,29 @@
     <script src="/script.js" defer></script>
 </head>
 <body class="auth-required">
+    <section class="welcome-3d" id="welcome3d" aria-labelledby="welcome3dTitle">
+        <div class="welcome-grid" aria-hidden="true"></div>
+        <div class="welcome-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="welcome-top"><a class="welcome-brand" href="/" aria-label="CampusAI home"><span>✳</span> CampusAI</a><span class="welcome-status"><i></i> YOUR AI CAMPUS COMPANION</span></div>
+        <div class="welcome-main">
+            <div class="welcome-copy">
+                <div class="welcome-kicker"><span></span> A SMARTER WAY TO CAMPUS LIFE</div>
+                <h1 id="welcome3dTitle">Your campus.<br><em>One intelligent</em><br>space.</h1>
+                <p>Learn with confidence, find clarity and turn your next big idea into action — all with CampusAI.</p>
+                <button class="welcome-enter" id="enterCampusAI" type="button">Explore CampusAI <span aria-hidden="true">↗</span></button>
+                <div class="welcome-trust"><span>✦</span> Your ideas, your pace, your AI workspace</div>
+            </div>
+            <div class="welcome-visual" aria-hidden="true">
+                <div class="orb-orbit orbit-one"></div><div class="orb-orbit orbit-two"></div><div class="orb-orbit orbit-three"></div>
+                <div class="orb-halo"></div><div class="orb-core"><div class="orb-inner"><span>✳</span></div></div>
+                <div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
+                <div class="orb-caption caption-top"><span>✦</span> THINK BIGGER</div>
+                <div class="orb-caption caption-bottom">POWERED BY INTELLIGENCE <span>✦</span></div>
+                <div class="orb-particle particle-one"></div><div class="orb-particle particle-two"></div><div class="orb-particle particle-three"></div><div class="orb-particle particle-four"></div>
+            </div>
+        </div>
+        <div class="welcome-bottom"><span>BUILT FOR CURIOUS MINDS</span><span>LEARN · CREATE · DISCOVER</span><span>© 2026 CAMPUSAI</span></div>
+    </section>
     <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
         <div class="auth-glow auth-glow-one"></div><div class="auth-glow auth-glow-two"></div>
         <div class="auth-card">
@@ -165,5 +188,22 @@
             </div>
         </main>
     </div>
+    <script>
+        (() => {
+            const welcome = document.getElementById("welcome3d");
+            const enter = document.getElementById("enterCampusAI");
+            if (!welcome || !enter) return;
+            const leaveWelcome = () => {
+                welcome.classList.add("welcome-leaving");
+                window.setTimeout(() => {
+                    welcome.hidden = true;
+                    document.body.classList.add("welcome-complete");
+                    const email = document.getElementById("authEmail");
+                    if (document.body.classList.contains("auth-required") && email) email.focus({ preventScroll: true });
+                }, 520);
+            };
+            enter.addEventListener("click", leaveWelcome);
+        })();
+    </script>
 </body>
 </html>
