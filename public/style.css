@@ -42,3 +42,15 @@
 .email-draft .formatted-content .formatted-paragraph{line-height:1.9}
 .email-draft .message-actions{border-color:#e4eaf4}
 @media(max-width:560px){.formatted-content .formatted-paragraph,.formatted-content ul,.formatted-content ol{font-size:11px}.formatted-content h2{font-size:14px}.formatted-content h3{font-size:13px}}
+
+/* Voice and document tools */
+.composer-tools{display:flex;align-items:center;gap:13px}
+.attach-button{display:inline-flex;align-items:center;gap:5px;color:#68758b;font-size:10px;font-weight:650;cursor:pointer}
+.attach-button:hover{color:#315bd1}
+.auto-read-control{display:inline-flex;align-items:center;gap:5px;color:#68758b;font-size:9px;cursor:pointer;white-space:nowrap}
+.auto-read-control input{accent-color:#3867e8}
+.attachment-tray{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+.attachment-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 8px;border:1px solid #dce5f5;border-radius:7px;color:#53627b;background:#f5f7fc;font-size:9px}
+.attachment-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attachment-chip button{border:0;color:#8390a5;background:transparent;font-size:13px}
+@media(max-width:560px){.composer-footer{align-items:flex-end}.composer-tools{gap:9px}.attach-button,.auto-read-control{font-size:8px}.privacy-note{display:none}}
