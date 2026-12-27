@@ -89,7 +89,7 @@ Render free web services can sleep after inactivity and may take time to wake. F
 - The chat API requires a valid Supabase Auth access token, including for anonymous guest sessions; the server verifies it with Supabase Auth before calling the AI provider.
 - API credentials stay on the server.
 - Request bodies and question lengths are limited.
-- The chat endpoint has a basic in-memory per-IP rate limit.
+- The chat endpoint has in-memory per-IP and per-authenticated-account rate limits, so changing IP addresses does not bypass the account quota.
 - Student questions, API keys and raw provider responses are not written to application logs.
 - Conversation context is limited to a small recent window and is sent only to the configured AI endpoint to answer the current chat.
 - The rate limiter is per instance and resets when the service restarts; use a shared store if the application later scales to multiple instances.
