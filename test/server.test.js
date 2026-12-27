@@ -87,15 +87,37 @@ test("chat refuses to invent college-specific facilities without verified campus
 
         const body = await response.json();
         assert.equal(response.status, 200);
-        assert.equal(body.source, "verified-campus-data-unavailable");
-        assert.match(body.answer, /don't know which college you attend/i);
+        assert.equal(body.source, "official-campus-knowledge-base");
+        assert.match(body.answer, /official website/i);
+        assert.match(body.answer, /advanced laboratories/i);
+        assert.ok(body.sources.some((source) => source.url === "https://vignaniit.edu.in/academic-infrastructure"));
         assert.equal(aiWasCalled, false);
     });
+});
+
+test("unknown campus facts are not guessed when the official snapshot has no answer", async () => {
+    await withServer(createApp({ aiClient: null }), async (baseUrl) => {
+        const response = await fetch(`${baseUrl}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: "What are the current tuition fees at VIIT?" })
+        });
+        const body = await response.json();
+        assert.equal(body.source, "verified-campus-data-unavailable");
+        assert.match(body.answer, /couldn't find a verified answer/i);
+    });
+});
+
+test("hostel and course questions retrieve the matching official pages", () => {
+    const { retrieveCampusKnowledge } = require("../knowledge");
+    assert.ok(retrieveCampusKnowledge("What hostel facilities are available?").some((item) => item.url.endsWith("/hostels")));
+    assert.ok(retrieveCampusKnowledge("Which engineering courses and branches are offered?").some((item) => item.url.endsWith("/courses-offered")));
 });
 
 test("campus fact detection does not block ordinary study questions", () => {
     assert.equal(isCampusFactQuestion("What facilities are available at my college?"), true);
     assert.equal(isCampusFactQuestion("What facilities does Vignan University provide?"), true);
+    assert.equal(isCampusFactQuestion("Which courses does VIIT offer?"), true);
     assert.equal(isCampusFactQuestion("How do I prepare for my Java exam?"), false);
     assert.equal(isCampusFactQuestion("Explain HTML and CSS with examples."), false);
 });
