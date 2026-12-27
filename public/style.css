@@ -239,6 +239,14 @@ body.auth-required .app-shell{display:none}.profile-signout{padding:6px 8px;bord
 @media(prefers-reduced-motion:reduce){.auth-orb,.auth-orb-track,.auth-orb-glow,.auth-orb-chip{animation:none!important}.auth-submit,.google-submit,.guest-submit{transition:none}}
 
 
+/* Keyboard focus for visually-hidden controls that remain in the tab order. */
+.sr-only:focus-visible{
+ position:fixed;z-index:600;top:12px;left:12px;width:auto;height:auto;
+ padding:9px 11px;clip:auto;clip-path:none;overflow:visible;white-space:normal;
+ border:2px solid #315bd6;border-radius:8px;color:#17233b;background:#fff;
+ box-shadow:0 5px 22px #10244a40;font-size:13px
+}
+
 /* Accessibility and mobile usability refinements */
 .skip-link{position:absolute;z-index:500;top:10px;left:10px;transform:translateY(-160%);padding:11px 15px;border:2px solid #fff;border-radius:9px;color:#fff;background:#244fc0;font-size:13px;font-weight:750;box-shadow:0 4px 18px #0b1b3c35}
 .skip-link:focus{transform:translateY(0)}
