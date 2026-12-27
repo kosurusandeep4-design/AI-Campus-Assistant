@@ -217,11 +217,13 @@ test("unknown campus facts are not guessed when the official snapshot has no ans
     });
 });
 
-test("hostel and course questions retrieve the matching official pages", () => {
+test("campus knowledge retrieval covers hostels, courses, sports, library and clubs", () => {
     const { retrieveCampusKnowledge } = require("../knowledge");
     assert.ok(retrieveCampusKnowledge("What hostel facilities are available?").some((item) => item.url.endsWith("/hostels")));
     assert.ok(retrieveCampusKnowledge("Which engineering courses and branches are offered?").some((item) => item.url.endsWith("/courses-offered")));
     assert.ok(retrieveCampusKnowledge("What sports facilities are available?").some((item) => item.url.endsWith("/physical-education")));
+    assert.ok(retrieveCampusKnowledge("Does VIIT have a library and e-books?").some((item) => item.title.includes("Library")));
+    assert.ok(retrieveCampusKnowledge("Which student clubs and activities are available?").some((item) => item.url.endsWith("/sac-cell")));
 });
 
 test("campus fact detection does not block ordinary study questions", () => {
