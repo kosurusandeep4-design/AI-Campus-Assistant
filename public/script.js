@@ -1207,3 +1207,20 @@ backupFileInput.addEventListener("change", () => importConversationBackup(backup
 
 renderChat();
 initializeAuth();
+
+// Welcome screen interaction (kept in the external script to comply with CSP).
+(() => {
+    const welcome = document.getElementById("welcome3d");
+    const enter = document.getElementById("enterCampusAI");
+    if (!welcome || !enter) return;
+    const leaveWelcome = () => {
+        welcome.classList.add("welcome-leaving");
+        window.setTimeout(() => {
+            welcome.hidden = true;
+            document.body.classList.add("welcome-complete");
+            const email = document.getElementById("authEmail");
+            if (document.body.classList.contains("auth-required") && email) email.focus({ preventScroll: true });
+        }, 520);
+    };
+    enter.addEventListener("click", leaveWelcome);
+})();
