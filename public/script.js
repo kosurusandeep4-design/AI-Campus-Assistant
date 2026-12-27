@@ -66,21 +66,27 @@ function applyTheme(theme) {
     const activeTheme = theme === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = activeTheme;
     const isDark = activeTheme === "dark";
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-    themeToggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
-    themeToggle.querySelector("[aria-hidden='true']").textContent = isDark ? "☀" : "☾";
-    themeToggle.querySelector(".theme-label").textContent = isDark ? "Light mode" : "Dark mode";
+    document.querySelectorAll("#themeToggle, [data-theme-toggle]").forEach((toggle) => {
+        toggle.setAttribute("aria-pressed", String(isDark));
+        toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        toggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+        const icon = toggle.querySelector("[aria-hidden='true']");
+        const label = toggle.querySelector(".theme-label");
+        if (icon) icon.textContent = isDark ? "☀" : "☾";
+        if (label) label.textContent = isDark ? "Light mode" : "Dark mode";
+    });
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#101827" : "#f7f8fc");
 }
 
 const savedTheme = localStorage.getItem(THEME_KEY);
 const preferredTheme = savedTheme || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 applyTheme(preferredTheme);
-themeToggle.addEventListener("click", () => {
-    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem(THEME_KEY, nextTheme);
-    applyTheme(nextTheme);
+document.querySelectorAll("#themeToggle, [data-theme-toggle]").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        localStorage.setItem(THEME_KEY, nextTheme);
+        applyTheme(nextTheme);
+    });
 });
 
 
