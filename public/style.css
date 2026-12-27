@@ -189,3 +189,13 @@ body.auth-required .app-shell{display:none}.profile-signout{padding:6px 8px;bord
 :root[data-theme="dark"] .shared-chat-banner{border-color:#354761;color:#c4d3ff;background:#1b2b42}
 @media(max-width:850px){.auth-screen{grid-template-columns:minmax(300px,440px);gap:0}.auth-side-copy{display:none}}
 @media(max-width:500px){.auth-screen{padding:18px}.auth-card{padding:27px 22px;border-radius:18px}.auth-card h1{font-size:29px}.share-chat-button{padding:6px 7px}}
+
+
+/* Google OAuth sign-in button */
+.google-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:46px;margin-top:18px;border:1px solid #dfe5ef;border-radius:10px;color:#34435b;background:#fff;font-size:12px;font-weight:750;transition:border-color .18s,background .18s,transform .18s}
+.google-submit:hover{border-color:#b9c8e4;background:#f8faff;transform:translateY(-1px)}
+.google-submit:disabled{opacity:.6;cursor:wait;transform:none}
+.google-mark{display:grid;place-items:center;width:21px;height:21px;border:1px solid #e5e9f0;border-radius:50%;color:#4285f4;background:#fff;font-size:14px;font-weight:850}
+:root[data-theme="dark"] .google-submit{border-color:#354761;color:#e5edf9;background:#1b2b42}
+:root[data-theme="dark"] .google-submit:hover{border-color:#607ba8;background:#223550}
+:root[data-theme="dark"] .google-mark{border-color:#465975;background:#fff;color:#4285f4}
