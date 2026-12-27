@@ -5,6 +5,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
     function normalize(value) {
         if (typeof value !== "string" || !value.trim()) return null;
+        if (/^https:\/\/[^/?#]*@/i.test(value.trim())) return null;
         try {
             const url = new URL(value);
             if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
