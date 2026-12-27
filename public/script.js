@@ -1140,3 +1140,4 @@ importBackupBtn.addEventListener("click", () => backupFileInput.click());
 backupFileInput.addEventListener("change", () => importConversationBackup(backupFileInput.files?.[0]));
 
 renderChat();
+initializeAuth();
