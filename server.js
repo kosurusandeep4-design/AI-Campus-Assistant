@@ -4,10 +4,10 @@ const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
 const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
 
+dotenv.config();
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || "https://nrchzmaolpgghuivpuul.supabase.co").replace(/\/+$/, "");
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
-
-dotenv.config();
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const MAX_QUESTION_LENGTH = 18000;
@@ -18,6 +18,24 @@ const RATE_LIMIT_MAX_REQUESTS = 12;
 const VIGNAN_CONTEXT = /\b(vignan|vignaniit|vignan's institute|vignan institute|duvvada|vsez|jntu[ -]?gv|\bviit\b|my college)\b/i;
 const OTHER_INSTITUTION = /\b(vishwakarma|pune|viit\.ac\.in)\b/i;
 const CAMPUS_FACT_TERMS = /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|labs?|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports?|physical education|gym|fitness|wifi|wi-fi|notice|circular|contact number|phone number|naac|nba|accreditation|college|institute|overview|about)\b/i;
+
+function consumeRateLimit(requestCounts, key, now) {
+    const previous = requestCounts.get(key);
+    if (!previous || now - previous.startedAt >= RATE_LIMIT_WINDOW_MS) {
+        requestCounts.set(key, { startedAt: now, count: 1 });
+        return { allowed: true };
+    }
+    if (previous.count >= RATE_LIMIT_MAX_REQUESTS) {
+        return {
+            allowed: false,
+            retryAfterSeconds: Math.max(1, Math.ceil(
+                (RATE_LIMIT_WINDOW_MS - (now - previous.startedAt)) / 1000
+            ))
+        };
+    }
+    previous.count += 1;
+    return { allowed: true };
+}
 
 function createGeminiClient() {
     if (!process.env.GEMINI_API_KEY) return null;
@@ -184,19 +202,12 @@ function createApp({
         }
 
         const clientKey = req.ip || req.socket.remoteAddress || "unknown";
-        const previous = requestCounts.get(clientKey);
-        if (!previous || now - previous.startedAt >= RATE_LIMIT_WINDOW_MS) {
-            requestCounts.set(clientKey, { startedAt: now, count: 1 });
-        } else if (previous.count >= RATE_LIMIT_MAX_REQUESTS) {
-            const retryAfterSeconds = Math.ceil(
-                (RATE_LIMIT_WINDOW_MS - (now - previous.startedAt)) / 1000
-            );
-            res.setHeader("Retry-After", String(retryAfterSeconds));
+        const ipLimit = consumeRateLimit(requestCounts, `ip:${clientKey}`, now);
+        if (!ipLimit.allowed) {
+            res.setHeader("Retry-After", String(ipLimit.retryAfterSeconds));
             return res.status(429).json({
                 error: "You've sent several messages in a short time. Please wait a moment and try again."
             });
-        } else {
-            previous.count += 1;
         }
 
         const authorization = req.get("authorization") || "";
@@ -216,6 +227,16 @@ function createApp({
         }
         if (authResult?.status !== "valid" || !authResult.user?.id) {
             return res.status(401).json({ error: "Your session is invalid or expired. Please sign in again." });
+        }
+
+        // Enforce a second quota per authenticated account so changing IP addresses
+        // cannot bypass the chat limit or multiply AI-provider usage.
+        const userLimit = consumeRateLimit(requestCounts, `user:${authResult.user.id}`, Date.now());
+        if (!userLimit.allowed) {
+            res.setHeader("Retry-After", String(userLimit.retryAfterSeconds));
+            return res.status(429).json({
+                error: "This account has sent several messages in a short time. Please wait a moment and try again."
+            });
         }
 
         const history = normalizeHistory(req.body?.history);
