@@ -1,0 +1,52 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "../public/style.css"), "utf8");
+const script = fs.readFileSync(path.join(__dirname, "../public/script.js"), "utf8");
+
+test("password recovery keeps the recovery form visible when Supabase emits a recovery session", () => {
+    const start = script.indexOf("supabaseClient.auth.onAuthStateChange");
+    const end = script.indexOf("\nfunction cleanTextForSpeech", start);
+    assert.notEqual(start, -1, "auth state listener exists");
+    const listener = script.slice(start, end);
+    assert.match(listener, /if \(event === "PASSWORD_RECOVERY"\)[\s\S]*?showAuthScreen\(true\);[\s\S]*?setAuthMode\("recovery"\);[\s\S]*?return;/);
+    const recovery = listener.indexOf('if (event === "PASSWORD_RECOVERY")');
+    const hide = listener.indexOf("if (session) showAuthScreen(false)");
+    assert.ok(hide > recovery, "normal signed-in handling follows the recovery early return");
+    assert.match(script, /auth\.updateUser\(\{ password \}\)/);
+});
+
+test("email sign-in, account creation and password reset handlers remain wired", () => {
+    assert.match(script, /auth\.signInWithPassword\(\{ email, password \}\)/);
+    assert.match(script, /auth\.signUp\(\{ email, password/);
+    assert.match(script, /auth\.resetPasswordForEmail\(email/);
+    assert.match(script, /auth\.updateUser\(\{ password \}\)/);
+});
+
+test("backup import is keyboard-operated through its visible button, not a hidden tab stop", () => {
+    assert.match(html, /id="importBackupBtn" type="button"/);
+    assert.match(html, /id="backupFileInput"[^>]*tabindex="-1"/);
+    assert.match(script, /importBackupBtn\.addEventListener\("click", \(\) => backupFileInput\.click\(\)\)/);
+});
+
+test("attachment input retains an accessible label and visible keyboard focus", () => {
+    assert.match(html, /<label[^>]*for="fileInput"[^>]*>[^<]*[\s\S]*?<\/label>/);
+    assert.match(html, /id="fileInput" type="file"/);
+    assert.match(css, /\.sr-only:focus-visible\s*\{[^}]*clip:auto;clip-path:none;overflow:visible/s);
+});
+
+test("responsive layout declares a device viewport and small-screen breakpoints", () => {
+    assert.match(html, /name="viewport" content="width=device-width, initial-scale=1(?:\.0)?"/);
+    for (const width of [820, 560, 360]) {
+        assert.match(css, new RegExp('@media\\(max-width:\\s*' + width + 'px\\)'));
+    }
+    assert.match(css, /\.mobile-menu\{[^}]*min-width:44px;min-height:44px/);
+    assert.match(css, /\.send-button\{[^}]*min-height:44px/);
+});
+
+test("reduced-motion preference remains respected", () => {
+    assert.match(css, /@media\(prefers-reduced-motion:\s*reduce\)/);
+});
