@@ -50,3 +50,11 @@ test("responsive layout declares a device viewport and small-screen breakpoints"
 test("reduced-motion preference remains respected", () => {
     assert.match(css, /@media\(prefers-reduced-motion:\s*reduce\)/);
 });
+
+
+test("3D welcome screen remains vertically reachable on short mobile viewports", () => {
+    const mobileWelcome = css.slice(css.lastIndexOf("/* Keep the 3D welcome actions reachable"));
+    assert.match(mobileWelcome, /@media\(max-width:760px\)/);
+    assert.match(mobileWelcome, /\.welcome-3d\{[^}]*overflow-y:auto/);
+    assert.match(mobileWelcome, /\.welcome-main\{flex:0 0 auto\}/);
+});
