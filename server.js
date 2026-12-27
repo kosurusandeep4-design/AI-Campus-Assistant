@@ -108,10 +108,10 @@ function createApp({ aiClient = createGeminiClient() } = {}) {
             const configuredCollege = process.env.COLLEGE_NAME?.trim();
             const intro = configuredCollege
                 ? `I don't have a verified campus information source connected for ${configuredCollege} yet.`
-                : "I don't know which college you attend, and I don't have a verified campus information source connected yet.";
+                : "I don't have a verified, official campus information source connected yet.";
 
             return res.status(200).json({
-                answer: `${intro} I don't want to guess about facilities, fees, transport, notices or policies. Please share your college's official website or an official document, and I can help you understand the information.`,
+                answer: `${intro} I won't guess about facilities, fees, transport, notices or policies. If you're asking about your own college, tell me its official name and share its official website or a document. I can then help you understand the information you provide.`,
                 source: "verified-campus-data-unavailable"
             });
         }
