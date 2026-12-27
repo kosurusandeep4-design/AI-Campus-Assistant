@@ -24,7 +24,7 @@ test("health endpoint returns a healthy JSON response", async () => {
 
         assert.equal(response.status, 200);
         assert.equal(body.status, "ok");
-        assert.equal(body.service, "AI Campus Assistant");
+        assert.equal(body.service, "CampusAI");
         assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     });
 });
@@ -50,7 +50,7 @@ test("chat rejects an empty question", async () => {
         });
 
         assert.equal(response.status, 400);
-        assert.match((await response.json()).error, /valid question/i);
+        assert.match((await response.json()).error, /message before sending/i);
     });
 });
 
@@ -104,7 +104,7 @@ test("unknown campus facts are not guessed when the official snapshot has no ans
         });
         const body = await response.json();
         assert.equal(body.source, "verified-campus-data-unavailable");
-        assert.match(body.answer, /couldn't find a verified answer/i);
+        assert.match(body.answer, /couldn't verify that detail/i);
     });
 });
 
@@ -133,7 +133,7 @@ test("history normalization keeps only recent valid messages and limits content"
 
     assert.equal(history.length, 3);
     assert.equal(history[0].content, "Earlier question");
-    assert.equal(history[2].content.length, 1200);
+    assert.equal(history[2].content.length, 900);
     assert.match(buildModelInput("Latest question", history), /Earlier answer/);
     assert.match(buildModelInput("Latest question", history), /Latest question/);
 });
