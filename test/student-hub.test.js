@@ -38,6 +38,7 @@ test("notes assistant uses current PDF.js, disables eval and waits for explicit 
 test("account changes clear the notes workspace and invalidate pending extraction", () => {
   assert.match(script, /onAuthStateChange/);
   assert.match(script, /notesReadToken\+\+/);
+  assert.match(script, /dialog\.addEventListener\("close",\(\)=>\{notesReadToken\+\+;notesText=""\}\)/);
   assert.match(script, /Student tools refreshed/);
 });
 
