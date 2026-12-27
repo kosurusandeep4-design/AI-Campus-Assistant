@@ -74,6 +74,33 @@ test("chat rejects requests without a Supabase access token", async () => {
     });
 });
 
+test("chat rate limit is enforced per account even when the client IP changes", async () => {
+    const fakeClient = {
+        interactions: {
+            create: async () => ({ output_text: "CampusAI is ready." })
+        }
+    };
+
+    await withServer(createTestApp({ aiClient: fakeClient }), async (baseUrl) => {
+        const statuses = [];
+        for (let i = 1; i <= 13; i += 1) {
+            const response = await fetch(`${baseUrl}/api/chat`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${TEST_ACCESS_TOKEN}`,
+                    "X-Forwarded-For": `198.51.100.${i}`
+                },
+                body: JSON.stringify({ question: "Hello CampusAI" })
+            });
+            statuses.push(response.status);
+        }
+
+        assert.deepEqual(statuses.slice(0, 12), Array(12).fill(200));
+        assert.equal(statuses[12], 429);
+    });
+});
+
 test("Supabase access-token verification accepts a valid user and sends the correct headers", async () => {
     let requestUrl = "";
     let requestOptions;
