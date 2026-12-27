@@ -21,10 +21,8 @@ function createGeminiClient() {
 function isCampusFactQuestion(question) {
     const text = question.toLowerCase();
     const asksForCampusFact =
-        /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|\blabs?\b|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|principal|office hours?|campus timings?|college timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports complex|wifi| wi-fi |notice|circular|contact number|phone number)\b/.test(text);
-    const mentionsCampus = /\b(college|campus|university|institute)\b/.test(text);
-
-    return asksForCampusFact && mentionsCampus;
+        /\b(facilit(?:y|ies)|library|libraries|hostel|dormitory|laborator(?:y|ies)|\blabs?\b|canteen|cafeteria|transport|bus routes?|fees?|tuition|admission|placements?|placement cell|departments?|courses?|programmes?|programs?|branches?|principal|address|location|established|founded|affiliation|working hours?|timings?|campus timings?|college timings?|academic calendar|exam schedule|attendance rules?|scholarships?|clubs?|sports complex|wifi| wi-fi |notice|circular|contact number|phone number)\b/.test(text);
+    return asksForCampusFact;
 }
 
 function normalizeHistory(history) {
