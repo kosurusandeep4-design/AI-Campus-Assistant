@@ -318,6 +318,7 @@ test("campus follow-up questions inherit the recent Vignan topic and retrieval c
     ];
     assert.equal(isCampusFactQuestion("How many?", history), true);
     assert.equal(isCampusFactQuestion("What about the hostel facilities?", history), true);
+    assert.equal(isCampusFactQuestion("Does VIIT operate buses for students?", history.slice(0, 1)), true);
     const query = buildCampusKnowledgeQuery("How many?", history);
     const { retrieveCampusKnowledge } = require("../knowledge");
     assert.ok(retrieveCampusKnowledge(query).some((item) => item.url.endsWith("/transport")));
