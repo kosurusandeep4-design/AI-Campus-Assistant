@@ -54,3 +54,9 @@
 .attachment-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .attachment-chip button{border:0;color:#8390a5;background:transparent;font-size:13px}
 @media(max-width:560px){.composer-footer{align-items:flex-end}.composer-tools{gap:9px}.attach-button,.auto-read-control{font-size:8px}.privacy-note{display:none}}
+
+/* Conversation backup controls */
+.history-tools{display:flex;gap:7px;padding:0 0 10px}
+.history-tools button{flex:1;min-width:0;padding:7px 6px;border:1px solid #e2e8f2;border-radius:7px;color:#586781;background:#fff;font-size:9px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.history-tools button:hover{border-color:#c8d5f4;color:#315bd1;background:#f5f7ff}
+.history-tools button:focus-visible{outline:2px solid #6d8de9;outline-offset:2px}

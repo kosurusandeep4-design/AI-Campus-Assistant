@@ -13,6 +13,9 @@ const historyList = document.getElementById("historyList");
 const historySearch = document.getElementById("historySearch");
 const historyEmpty = document.getElementById("historyEmpty");
 const historyCount = document.getElementById("historyCount");
+const exportBackupBtn = document.getElementById("exportBackupBtn");
+const importBackupBtn = document.getElementById("importBackupBtn");
+const backupFileInput = document.getElementById("backupFileInput");
 const welcomeSection = document.getElementById("welcomeSection");
 const suggestionsSection = document.getElementById("suggestionsSection");
 const conversationHeading = document.getElementById("conversationHeading");
@@ -767,5 +770,74 @@ if (SpeechRecognition) {
     micBtn.title = "Voice input is not supported in this browser";
     micBtn.setAttribute("aria-label", "Voice input not supported");
 }
+
+function exportConversationBackup() {
+    const backup = { app: "CampusAI", formatVersion: 1, exportedAt: new Date().toISOString(), conversations };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "campusai-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    savedIndicator.textContent = "Backup exported";
+}
+
+function normalizeImportedConversations(value) {
+    if (!value || value.app !== "CampusAI" || value.formatVersion !== 1 || !Array.isArray(value.conversations)) {
+        throw new Error("This is not a supported CampusAI backup file.");
+    }
+    return value.conversations.slice(0, 100).flatMap((item) => {
+        if (!item || typeof item.id !== "string" || typeof item.title !== "string" || !Array.isArray(item.messages)) return [];
+        const messages = item.messages.slice(0, 500).filter((message) =>
+            message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string"
+        ).map((message) => ({
+            role: message.role, content: message.content.slice(0, 18000),
+            timestamp: Number.isFinite(message.timestamp) ? message.timestamp : Date.now(),
+            ...(message.role === "assistant" && typeof message.source === "string" ? { source: message.source.slice(0, 80) } : {}),
+            ...(message.role === "assistant" && Array.isArray(message.sources) ? {
+                sources: message.sources.slice(0, 10).filter((source) =>
+                    source && typeof source.title === "string" && typeof source.url === "string" && source.url.startsWith("https://")
+                ).map((source) => ({ title: source.title.slice(0, 200), url: source.url.slice(0, 1000) }))
+            } : {})
+        }));
+        if (!messages.length) return [];
+        return [{
+            id: item.id.slice(0, 100), title: item.title.trim().slice(0, 60) || "Imported conversation",
+            createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now(),
+            updatedAt: Number.isFinite(item.updatedAt) ? item.updatedAt : Date.now(), messages
+        }];
+    });
+}
+
+async function importConversationBackup(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+        savedIndicator.textContent = "Backup must be smaller than 2 MB";
+        return;
+    }
+    try {
+        const imported = normalizeImportedConversations(JSON.parse(await file.text()));
+        if (!imported.length) throw new Error("No valid conversations were found in this backup.");
+        if (!window.confirm("Import " + imported.length + " conversations? Existing chats will be kept. Duplicate chat IDs will be skipped.")) return;
+        const existingIds = new Set(conversations.map((item) => item.id));
+        const additions = imported.filter((item) => !existingIds.has(item.id));
+        conversations = [...conversations, ...additions].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_CONVERSATIONS);
+        saveConversations();
+        renderChat();
+        savedIndicator.textContent = additions.length + " conversations imported";
+    } catch (error) {
+        savedIndicator.textContent = error.message || "Couldn't import this backup";
+        savedIndicator.classList.add("save-error");
+    } finally {
+        backupFileInput.value = "";
+    }
+}
+
+exportBackupBtn.addEventListener("click", exportConversationBackup);
+importBackupBtn.addEventListener("click", () => backupFileInput.click());
+backupFileInput.addEventListener("change", () => importConversationBackup(backupFileInput.files?.[0]));
 
 renderChat();
