@@ -71,3 +71,11 @@ test("initial session restoration cannot overwrite a newer sign-in or sign-out e
     assert.match(listener, /const transition = \+\+authAccountTransition/);
     assert.match(listener, /event === "SIGNED_IN"[\s\S]*?event === "SIGNED_OUT"/);
 });
+
+test("a cross-tab sign-out before initial session restore still invalidates the pending restore", () => {
+    const start = script.indexOf("let authAccountTransition = 0;");
+    const end = script.indexOf("\nfunction cleanTextForSpeech", start);
+    const listener = script.slice(start, end);
+    assert.match(listener, /event === "SIGNED_OUT" && !previousUserId && !nextUserId/);
+    assert.match(listener, /\+\+authAccountTransition;[\s\S]*?showAuthScreen\(true\);[\s\S]*?setAuthMode\("signIn"\);[\s\S]*?return;/);
+});
