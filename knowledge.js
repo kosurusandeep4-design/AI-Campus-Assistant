@@ -53,8 +53,11 @@ function retrieveCampusKnowledge(question, limit = 4) {
         return { entry, score };
     });
 
+    const bestScore = Math.max(0, ...scored.map((item) => item.score));
+    const minimumScore = Math.max(4, Math.ceil(bestScore * 0.65));
+
     return scored
-        .filter((item) => item.score >= 4)
+        .filter((item) => item.score >= minimumScore)
         .sort((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id))
         .slice(0, limit)
         .map(({ entry }) => ({
@@ -71,7 +74,7 @@ function formatCampusAnswer(results) {
     return [
         `Here is what Vignan's Institute of Information Technology (VIIT) publishes on its official website:`,
         ...bullets,
-        "For the latest changes, confirm details with the relevant college office or official page."
+        `Knowledge snapshot last reviewed: ${data.reviewedOn}. Confirm changing details with the relevant college office or official page.`
     ].join("\n\n");
 }
 
