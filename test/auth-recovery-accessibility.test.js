@@ -97,7 +97,7 @@ test("assistant Markdown is rendered with text nodes and HTTPS-only links", () =
     const renderer = script.slice(start, end);
     assert.match(renderer, /document\.createTextNode/);
     assert.match(renderer, /node\.textContent/);
-    assert.match(renderer, /https:\/\/[^\s)]+/);
+    assert.ok(renderer.includes("https:\\/\\/"), "Markdown links must be restricted to HTTPS URLs");
     assert.match(renderer, /node\.rel = "noopener noreferrer"/);
     assert.doesNotMatch(renderer, /innerHTML/);
 });
