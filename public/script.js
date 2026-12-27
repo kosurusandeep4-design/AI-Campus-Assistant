@@ -5,6 +5,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 let supabaseSession = null;
 let cloudSyncQueue = Promise.resolve();
+let cloudSyncTimer = null;
 let sharedView = false;
 
 const input = document.getElementById("userInput");
@@ -129,6 +130,16 @@ function saveConversations() {
         savedIndicator.textContent = "Saved in this browser";
         savedIndicator.classList.remove("save-error");
         renderHistory();
+
+        // Persist changes to Supabase after a short pause, coalescing rapid local saves.
+        // Guest sessions are included; shared read-only views are intentionally excluded.
+        if (supabaseSession?.user?.id && !sharedView) {
+            if (cloudSyncTimer !== null) window.clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = window.setTimeout(() => {
+                cloudSyncTimer = null;
+                void syncCloudConversations();
+            }, 500);
+        }
         return true;
     } catch {
         savedIndicator.textContent = "Couldn't save chat";
