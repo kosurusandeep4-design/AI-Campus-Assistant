@@ -1,8 +1,6 @@
-@font-face{font-family:Schibsted;src:url(/fonts/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
-@font-face{font-family:SourceSans;src:url(/fonts/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
-#welcome3d{--blue:#2f5bff;--violet:#7448e8;--navy:#0c1440;--slate:#4a5578;--mist:#f5f6ff;position:fixed;inset:0;z-index:300;overflow-x:hidden;overflow-y:auto;scroll-behavior:smooth;background:#fff;color:var(--navy);font:18px/1.55 SourceSans,system-ui,sans-serif;transition:opacity .5s}
+#welcome3d{--blue:#2f5bff;--violet:#7448e8;--navy:#0c1440;--slate:#4a5578;--mist:#f5f6ff;position:fixed;inset:0;z-index:300;overflow-x:hidden;overflow-y:auto;scroll-behavior:smooth;background:#fff;color:var(--navy);font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .5s}
 #welcome3d.welcome-leaving{opacity:0;pointer-events:none}
-#welcome3d :is(h1,h2,h3){font-family:Schibsted,system-ui,sans-serif;color:inherit;margin:0 0 16px;line-height:1.12;text-wrap:balance;letter-spacing:-.025em;max-width:none}
+#welcome3d :is(h1,h2,h3){font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;margin:0 0 16px;line-height:1.12;text-wrap:balance;letter-spacing:-.025em;max-width:none}
 #welcome3d h1{font-size:clamp(38px,6vw,72px);font-weight:800}
 #welcome3d h2{font-size:clamp(30px,4vw,44px)}
 #welcome3d h3{font-size:22px}
