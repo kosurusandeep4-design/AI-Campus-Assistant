@@ -1,6 +1,6 @@
 const { createClient } = window.supabase;
 
-const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabaseClient.co";
+const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 let supabaseSession = null;
