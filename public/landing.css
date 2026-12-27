@@ -506,3 +506,72 @@
 :root[data-theme="dark"] .skip-link:focus{background:#172a45!important;color:#fff!important}
 
 :root[data-theme="dark"]{background:#080f1c!important;color:#e8effa!important}
+
+
+/* 3D sign-in visibility fix: explicit layout for the live auth screen.
+   Keep the orbital artwork visible on desktop and compact screens. */
+#authScreen:not([hidden]){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(390px,460px)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  align-items:center!important;
+}
+#authScreen:not([hidden]) .auth-visual{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:2!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:100%!important;
+  min-height:min(760px,88vh)!important;
+}
+#authScreen:not([hidden]) .auth-card{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+}
+#authScreen:not([hidden]) .auth-orb-stage{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:850px){
+  #authScreen:not([hidden]){
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-content:start!important;
+    gap:10px!important;
+  }
+  #authScreen:not([hidden]) .auth-visual{
+    grid-column:1!important;
+    grid-row:1!important;
+    display:flex!important;
+    min-height:165px!important;
+    max-width:520px!important;
+    margin:0 auto!important;
+    padding:0!important;
+    border-radius:22px!important;
+    overflow:hidden!important;
+  }
+  #authScreen:not([hidden]) .auth-orb-stage{
+    height:165px!important;
+    width:100%!important;
+    margin:0 auto!important;
+  }
+  #authScreen:not([hidden]) .auth-orb{width:92px!important}
+  #authScreen:not([hidden]) .auth-orb-track{width:180px!important}
+  #authScreen:not([hidden]) .auth-visual-grid,
+  #authScreen:not([hidden]) .auth-visual-kicker,
+  #authScreen:not([hidden]) .auth-visual-copy,
+  #authScreen:not([hidden]) .auth-visual-footer{display:none!important}
+  #authScreen:not([hidden]) .auth-card{
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    max-width:440px!important;
+    margin:0 auto!important;
+  }
+}
