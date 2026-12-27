@@ -111,10 +111,19 @@
 
                     <form class="composer-area" id="chatForm">
                         <label class="sr-only" for="userInput">Message CampusAI</label>
+                        <div class="attachment-tray" id="attachmentTray" hidden></div>
                         <textarea id="userInput" rows="1" maxlength="2000" placeholder="Message CampusAI… Ask anything." autocomplete="off"></textarea>
                         <div class="composer-footer">
-                            <span class="privacy-note">AI can make mistakes. Check important details.</span>
+                            <div class="composer-tools">
+                                <label class="attach-button" for="fileInput" title="Attach text or code files">＋ <span>Attach</span></label>
+                                <input class="sr-only" id="fileInput" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.log" multiple>
+                                <label class="auto-read-control" title="Automatically speak new answers">
+                                    <input id="autoReadToggle" type="checkbox">
+                                    <span>Auto-read</span>
+                                </label>
+                            </div>
                             <div class="composer-actions">
+                                <span class="privacy-note">AI can make mistakes. Check important details.</span>
                                 <button class="voice-button" id="micBtn" type="button" aria-label="Use voice input" title="Voice input">♩</button>
                                 <button class="send-button" id="sendBtn" type="submit"><span>Send</span><b aria-hidden="true">↑</b></button>
                             </div>
