@@ -644,8 +644,11 @@ async function loadCloudConversations() {
     savedIndicator.textContent = "Synced to your account";
 }
 async function openSharedConversation(token) {
-    const { data, error } = await supabaseClient.from("shared_conversations").select("snapshot,expires_at,revoked_at").eq("share_token", token).maybeSingle();
-    if (error || !data || data.revoked_at || (data.expires_at && Date.parse(data.expires_at) <= Date.now())) {
+    // Resolve share tokens through a narrow RPC to prevent public share enumeration.
+    const { data, error } = await supabaseClient.rpc("get_shared_conversation", {
+        p_share_token: token
+    });
+    if (error || !data) {
         showAuthScreen(false);
         chat.replaceChildren();
         const message = document.createElement("div");
@@ -656,7 +659,7 @@ async function openSharedConversation(token) {
         return;
     }
     sharedView = true;
-    const snapshot = data.snapshot;
+    const snapshot = data;
     if (!snapshot || !Array.isArray(snapshot.messages)) throw new Error("This shared conversation is invalid.");
     conversations = [{ ...snapshot, id: "shared-" + token }];
     activeConversationId = conversations[0].id;
