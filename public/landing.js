@@ -1,8 +1,7 @@
-// Landing page only. Reuses the existing entry and sign-in logic in script.js.
+// Landing page only. Keeps the welcome-to-auth transition independent from app startup.
 (() => {
     const page = document.getElementById("welcome3d");
     if (!page) return;
-
 
     // Reuse the app's existing theme controller so the landing page, sign-in
     // screen and workspace always share one persisted theme preference.
@@ -49,8 +48,32 @@
     const behind = document.querySelectorAll("#authScreen, .app-shell");
     behind.forEach((el) => { el.inert = true; });
 
-    document.getElementById("enterCampusAI").addEventListener("click", () => {
+    const leaveWelcome = (authModeToShow) => {
+        // Do not rely on script.js having registered the Explore button handler.
         behind.forEach((el) => { el.inert = false; });
+
+        const authScreen = document.getElementById("authScreen");
+        if (authModeToShow && authScreen) {
+            authScreen.hidden = false;
+            document.body.classList.add("auth-required");
+            // setAuthMode is supplied by script.js when the app initializes.
+            // The transition still works if that script is delayed or unavailable.
+            if (typeof setAuthMode === "function") setAuthMode(authModeToShow);
+        }
+
+        if (page.hidden || page.classList.contains("welcome-leaving")) return;
+        page.classList.add("welcome-leaving");
+        window.setTimeout(() => {
+            page.hidden = true;
+            document.body.classList.add("welcome-complete");
+            if (authModeToShow && document.body.classList.contains("auth-required")) {
+                document.getElementById("authEmail")?.focus({ preventScroll: true });
+            }
+        }, 520);
+    };
+
+    document.getElementById("enterCampusAI").addEventListener("click", () => {
+        leaveWelcome();
     });
 
     document.getElementById("lpBack").addEventListener("click", () => {
@@ -64,8 +87,9 @@
     page.addEventListener("click", (event) => {
         const auth = event.target.closest("[data-auth]");
         if (auth) {
-            if (authMode !== "recovery") setAuthMode(auth.dataset.auth);
-            document.getElementById("enterCampusAI").click();
+            // Avoid the old synthetic-click chain and the unsafe authMode global
+            // reference. This entry point now works even if script.js has not run.
+            leaveWelcome(auth.dataset.auth);
         }
 
         const tab = event.target.closest("[data-tab]");
