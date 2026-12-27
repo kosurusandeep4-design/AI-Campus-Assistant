@@ -403,3 +403,17 @@ test("live web search filters unsafe URLs and limits the number of sources", asy
     assert.equal(results.length, 1);
     assert.equal(results[0].url, "https://example.com/safe");
 });
+
+
+test("homepage enforces the content security policy and keeps scripts external", async () => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
+        const response = await fetch(baseUrl);
+        const html = await response.text();
+        const policy = response.headers.get("content-security-policy") || "";
+
+        assert.match(policy, /script-src 'self' https:\/\/cdn\.jsdelivr\.net/);
+        assert.match(policy, /base-uri 'self'/);
+        assert.match(policy, /frame-ancestors 'none'/);
+        assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i);
+    });
+});
