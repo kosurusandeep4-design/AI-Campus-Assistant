@@ -539,8 +539,25 @@ function setAuthMode(mode) {
     authMode = mode;
     const signingUp = mode === "signUp";
     const recovering = mode === "recovery";
-    document.getElementById("authTitle").innerHTML = recovering ? 'Choose a <span>new password.</span>' : (signingUp ? 'Create your <span>CampusAI account.</span>' : 'A clearer way to<br><span>think, learn and create.</span>');
-    authSubmit.innerHTML = recovering ? 'Update password <span>→</span>' : (signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>');
+    const authTitle = document.getElementById("authTitle");
+    authTitle.replaceChildren();
+    authTitle.appendChild(document.createTextNode(
+        recovering ? "Choose a " : (signingUp ? "Create your " : "A clearer way to")
+    ));
+    if (!recovering && !signingUp) authTitle.appendChild(document.createElement("br"));
+    const titleAccent = document.createElement("span");
+    titleAccent.textContent = recovering
+        ? "new password."
+        : (signingUp ? "CampusAI account." : "think, learn and create.");
+    authTitle.appendChild(titleAccent);
+
+    authSubmit.replaceChildren();
+    authSubmit.appendChild(document.createTextNode(
+        recovering ? "Update password " : (signingUp ? "Create account " : "Sign in ")
+    ));
+    const submitArrow = document.createElement("span");
+    submitArrow.textContent = "→";
+    authSubmit.appendChild(submitArrow);
     authModeToggle.hidden = recovering;
     googleSignInBtn.hidden = recovering;
     authEmail.hidden = recovering;
