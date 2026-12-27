@@ -95,6 +95,7 @@ test("chat refuses to invent college-specific facilities without verified campus
 
 test("campus fact detection does not block ordinary study questions", () => {
     assert.equal(isCampusFactQuestion("What facilities are available at my college?"), true);
+    assert.equal(isCampusFactQuestion("What facilities does Vignan University provide?"), true);
     assert.equal(isCampusFactQuestion("How do I prepare for my Java exam?"), false);
     assert.equal(isCampusFactQuestion("Explain HTML and CSS with examples."), false);
 });
