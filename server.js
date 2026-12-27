@@ -4,7 +4,7 @@ const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
 const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "https://nrchzmaolpgghuivpuul.supabase.co").replace(/\\/+$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://nrchzmaolpgghuivpuul.supabase.co").replace(/\/+$/, "");
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
 
 dotenv.config();
@@ -200,7 +200,7 @@ function createApp({
         }
 
         const authorization = req.get("authorization") || "";
-        const tokenMatch = authorization.match(/^Bearer\\s+(\\S+)$/i);
+        const tokenMatch = authorization.match(/^Bearer\s+(\S+)$/i);
         if (!tokenMatch) {
             return res.status(401).json({ error: "Please sign in to continue. Your session may have expired." });
         }
