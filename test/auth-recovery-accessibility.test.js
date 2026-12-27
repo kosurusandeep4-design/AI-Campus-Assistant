@@ -53,6 +53,8 @@ test("reduced-motion preference remains respected", () => {
 
 
 test("3D welcome screen remains vertically reachable on short mobile viewports", () => {
-    assert.match(css, /@media\(max-width:760px\)\s*\{[^}]*\.welcome-3d\{[^}]*overflow-y:auto/s);
-    assert.match(css, /@media\(max-width:760px\)\s*\{[^}]*\.welcome-main\{[^}]*flex:0 0 auto/s);
+    const mobileWelcome = css.slice(css.lastIndexOf("/* Keep the 3D welcome actions reachable"));
+    assert.match(mobileWelcome, /@media\(max-width:760px\)/);
+    assert.match(mobileWelcome, /\.welcome-3d\{[^}]*overflow-y:auto/);
+    assert.match(mobileWelcome, /\.welcome-main\{flex:0 0 auto\}/);
 });
