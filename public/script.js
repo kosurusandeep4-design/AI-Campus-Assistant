@@ -34,6 +34,7 @@ const authPassword = document.getElementById("authPassword");
 const authSubmit = document.getElementById("authSubmit");
 const authModeToggle = document.getElementById("authModeToggle");
 const guestSignInBtn = document.getElementById("guestSignInBtn");
+const googleSignInBtn = document.getElementById("googleSignInBtn");
 const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 const authMessage = document.getElementById("authMessage");
 const shareChatBtn = document.getElementById("shareChatBtn");
@@ -517,6 +518,7 @@ function setAuthMode(mode) {
     document.getElementById("authTitle").innerHTML = recovering ? 'Choose a <span>new password.</span>' : (signingUp ? 'Create your <span>CampusAI account.</span>' : 'A clearer way to<br><span>think, learn and create.</span>');
     authSubmit.innerHTML = recovering ? 'Update password <span>→</span>' : (signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>');
     authModeToggle.hidden = recovering;
+    googleSignInBtn.hidden = recovering;
     authEmail.hidden = recovering;
     authEmailLabel.hidden = recovering;
     authEmail.required = !recovering;
@@ -696,6 +698,21 @@ authForm.addEventListener("submit", async (event) => {
     }
 });
 authModeToggle.addEventListener("click", () => setAuthMode(authMode === "signIn" ? "signUp" : "signIn"));
+googleSignInBtn.addEventListener("click", async () => {
+    googleSignInBtn.disabled = true;
+    showAuthMessage("Connecting to Google securely…");
+    try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: location.origin }
+        });
+        if (error) throw error;
+    } catch (error) {
+        showAuthMessage(error.message || "Google sign-in could not be started. Please try again.", "error");
+        googleSignInBtn.disabled = false;
+    }
+});
+
 guestSignInBtn.addEventListener("click", async () => {
     guestSignInBtn.disabled = true;
     showAuthMessage("Creating your guest workspace…");
