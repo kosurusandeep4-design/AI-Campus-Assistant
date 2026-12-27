@@ -94,3 +94,15 @@ test("cross-tab auth transitions cancel pending cloud sync timers", () => {
     assert.match(listener, /window\.clearTimeout\(cloudSyncTimer\)/);
     assert.match(listener, /transition !== authAccountTransition/);
 });
+
+test("account-local chats stay available while cloud history restores in background", () => {
+    const start = script.indexOf("let authAccountTransition = 0;");
+    const end = script.indexOf("\nfunction cleanTextForSpeech", start);
+    const listener = script.slice(start, end);
+    const activate = listener.indexOf("activateAccountStorage(nextUserId)");
+    const render = listener.indexOf("renderChat()", activate);
+    const show = listener.indexOf("showAuthScreen(false)", render);
+    const load = listener.indexOf("loadCloudConversations()", show);
+    assert.ok(activate < render && render < show && show < load);
+    assert.match(listener, /Cloud history unavailable/);
+});
