@@ -299,3 +299,10 @@ body.mobile-nav-open{overflow:hidden}
  .suggestion-grid{grid-template-columns:1fr}
  .suggestion-card{min-height:104px}
 }
+
+
+/* Keep the 3D welcome actions reachable on short mobile viewports. */
+@media(max-width:760px){
+ .welcome-3d{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+ .welcome-main{flex:0 0 auto}
+}
