@@ -839,13 +839,57 @@ shareChatBtn.addEventListener("click", async () => {
         shareChatBtn.disabled = false;
     }
 });
+let authAccountTransition = 0;
 supabaseClient.auth.onAuthStateChange((event, session) => {
+    const previousUserId = supabaseSession?.user?.id || null;
+    const nextUserId = session?.user?.id || null;
     supabaseSession = session;
     if (session) setProfile(session);
     if (event === "PASSWORD_RECOVERY") {
         // Keep the password form visible; recovery sessions also carry a valid session.
         showAuthScreen(true);
         setAuthMode("recovery");
+        return;
+    }
+
+    // Supabase broadcasts auth changes across tabs. Switch local storage before
+    // showing another account's chat history in this tab.
+    if (previousUserId !== nextUserId &&
+        (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) {
+        const transition = ++authAccountTransition;
+        showAuthScreen(true);
+        window.setTimeout(() => {
+            if (transition !== authAccountTransition ||
+                (supabaseSession?.user?.id || null) !== nextUserId) return;
+            if (cloudSyncTimer !== null) {
+                window.clearTimeout(cloudSyncTimer);
+                cloudSyncTimer = null;
+            }
+            if (nextUserId) {
+                if (activeStorageUserId !== nextUserId) {
+                    activateAccountStorage(nextUserId);
+                    renderChat();
+                    void loadCloudConversations().catch((error) => {
+                        if (supabaseSession?.user?.id !== nextUserId) return;
+                        savedIndicator.textContent = "Cloud history unavailable";
+                        savedIndicator.classList.add("save-error");
+                        console.error("Cloud history load failed:", error.message);
+                    }).finally(() => {
+                        if (supabaseSession?.user?.id === nextUserId &&
+                            transition === authAccountTransition) showAuthScreen(false);
+                    });
+                } else {
+                    showAuthScreen(false);
+                }
+            } else {
+                STORAGE_KEY = LEGACY_STORAGE_KEY;
+                activeStorageUserId = null;
+                conversations = [];
+                activeConversationId = null;
+                renderChat();
+                setAuthMode("signIn");
+            }
+        }, 0);
         return;
     }
     if (session) showAuthScreen(false);
