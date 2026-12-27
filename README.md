@@ -53,6 +53,8 @@ The application can start without a Gemini key so the homepage and health check 
 | --- | --- | --- |
 | `GEMINI_API_KEY` | For general AI chat | Server-side Google AI Studio API key |
 | `GEMINI_MODEL` | No | Model ID; defaults to `gemini-3.5-flash-lite` |
+| `SUPABASE_URL` | No | Supabase project URL; defaults to the CampusAI production project |
+| `SUPABASE_PUBLISHABLE_KEY` | No | Supabase publishable key; defaults to the public key used by the frontend |
 | `COLLEGE_NAME` | No | Institution label for user-facing campus-data limitation messages; does not create a knowledge base |
 | `PORT` | No | Port; defaults to `3000` locally |
 | `NODE_ENV` | No | Runtime environment |
@@ -84,6 +86,7 @@ Render free web services can sleep after inactivity and may take time to wake. F
 
 ## Security and reliability
 
+- The chat API requires a valid Supabase Auth access token, including for anonymous guest sessions; the server verifies it with Supabase Auth before calling the AI provider.
 - API credentials stay on the server.
 - Request bodies and question lengths are limited.
 - The chat endpoint has a basic in-memory per-IP rate limit.

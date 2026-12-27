@@ -4,6 +4,9 @@ const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
 const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
 
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://nrchzmaolpgghuivpuul.supabase.co").replace(/\/+$/, "");
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
+
 dotenv.config();
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -19,6 +22,27 @@ const CAMPUS_FACT_TERMS = /\b(facilit(?:y|ies)|library|libraries|hostel|dormitor
 function createGeminiClient() {
     if (!process.env.GEMINI_API_KEY) return null;
     return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+}
+
+async function verifySupabaseAccessToken(token, fetchImpl = globalThis.fetch) {
+    if (typeof token !== "string" || !token.trim()) return { status: "invalid" };
+    try {
+        const response = await fetchImpl(`${SUPABASE_URL}/auth/v1/user`, {
+            method: "GET",
+            headers: {
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                Authorization: `Bearer ${token}`
+            },
+            signal: AbortSignal.timeout(8000)
+        });
+        if (response.status === 401 || response.status === 403) return { status: "invalid" };
+        if (!response.ok) return { status: "unavailable" };
+        const user = await response.json();
+        if (!user || typeof user.id !== "string" || !user.id) return { status: "invalid" };
+        return { status: "valid", user: { id: user.id, is_anonymous: user.is_anonymous === true } };
+    } catch {
+        return { status: "unavailable" };
+    }
 }
 
 function isCampusFactQuestion(question, history = []) {
@@ -102,7 +126,11 @@ function buildWebContext(results) {
     ].join("\n\n");
 }
 
-function createApp({ aiClient = createGeminiClient(), fetchImpl = globalThis.fetch } = {}) {
+function createApp({
+    aiClient = createGeminiClient(),
+    fetchImpl = globalThis.fetch,
+    verifyAccessToken = (token) => verifySupabaseAccessToken(token, fetchImpl)
+} = {}) {
     const app = express();
     const requestCounts = new Map();
     let rateLimitSweepCounter = 0;
@@ -169,6 +197,25 @@ function createApp({ aiClient = createGeminiClient(), fetchImpl = globalThis.fet
             });
         } else {
             previous.count += 1;
+        }
+
+        const authorization = req.get("authorization") || "";
+        const tokenMatch = authorization.match(/^Bearer\s+(\S+)$/i);
+        if (!tokenMatch) {
+            return res.status(401).json({ error: "Please sign in to continue. Your session may have expired." });
+        }
+
+        let authResult;
+        try {
+            authResult = await verifyAccessToken(tokenMatch[1]);
+        } catch {
+            authResult = { status: "unavailable" };
+        }
+        if (authResult?.status === "unavailable") {
+            return res.status(503).json({ error: "CampusAI could not verify your session right now. Please try again shortly." });
+        }
+        if (authResult?.status !== "valid" || !authResult.user?.id) {
+            return res.status(401).json({ error: "Your session is invalid or expired. Please sign in again." });
         }
 
         const history = normalizeHistory(req.body?.history);
@@ -299,4 +346,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, searchWeb, buildWebContext };
+module.exports = { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, searchWeb, buildWebContext, verifySupabaseAccessToken };
