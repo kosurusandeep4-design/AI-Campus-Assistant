@@ -57,7 +57,7 @@ function addMessage(role, content, options = {}) {
     row.appendChild(bubble);
     chat.appendChild(row);
     scrollChatToBottom();
-    return { row, paragraph, meta: bubble.querySelector(".message-meta") };
+    return { row, paragraph, meta: bubble.querySelector(".message-meta"), bubble };
 }
 
 function setLoading(message, loading) {
@@ -141,6 +141,26 @@ async function sendMessage(prefilledQuestion) {
 
         loadingMessage.paragraph.textContent = data.answer;
         setLoading(loadingMessage, false);
+
+        if (Array.isArray(data.sources) && data.sources.length) {
+            const sourceList = document.createElement("div");
+            sourceList.className = "message-sources";
+            const label = document.createElement("span");
+            label.textContent = "OFFICIAL SOURCES";
+            sourceList.appendChild(label);
+
+            data.sources.forEach((source) => {
+                if (typeof source?.url !== "string" || !source.url.startsWith("https://vignaniit.edu.in/")) return;
+                const link = document.createElement("a");
+                link.href = source.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = source.title || "VIIT official website";
+                sourceList.appendChild(link);
+            });
+
+            if (sourceList.querySelector("a")) loadingMessage.bubble.appendChild(sourceList);
+        }
         conversation.push({ role: "assistant", content: data.answer });
         while (conversation.length > MAX_CONTEXT_MESSAGES) conversation.shift();
         speakText(data.answer);
