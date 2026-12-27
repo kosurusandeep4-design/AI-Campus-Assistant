@@ -1,14 +1,24 @@
-# AI Campus Assistant
+# CampusAI — Your smarter campus companion
 
-An AI-powered companion for students. The current version provides a chat interface, text-to-speech, browser-based voice input, and a Gemini-powered API.
+CampusAI is a student-focused assistant for learning, study planning, exam preparation, productivity and career readiness.
 
-## Current capabilities
+## Current experience
 
-- Ask student and study-related questions.
-- Receive answers from Gemini through a server-side API.
-- Use browser speech recognition where supported.
-- Listen to answers using browser text-to-speech.
-- Use a health endpoint for deployment monitoring.
+- Responsive workspace with a compact sidebar, quick prompts and a dedicated chat area.
+- Study, exam preparation, subject explanation and career prompt cards.
+- Chat conversation context for follow-up questions during the current session.
+- Browser voice input where supported and optional spoken answers.
+- Accessible focus states, keyboard submission, mobile navigation and reduced-motion support.
+- Server-side Gemini integration; the API key is never sent to the browser.
+- A health endpoint for deployment monitoring.
+
+## Official VIIT campus knowledge
+
+CampusAI now includes a small, curated knowledge snapshot based on public pages from Vignan's Institute of Information Technology (VIIT): institution overview, academic infrastructure, programmes, hostels, transport, IT infrastructure and administration contacts. Institution-specific answers are retrieved from these entries and include clickable official source links. The retrieval runs locally with Node.js and adds no paid service or database.
+
+The snapshot was reviewed on 2026-12-27. It is **not a live website crawler**: college pages can change, so the data file must be reviewed and refreshed periodically. Fees, current admission notices, exam timetables, attendance rules, live bus availability and other facts not covered by the snapshot are not guessed; CampusAI directs students to the official site instead.
+
+Knowledge source: [Vignan's Institute of Information Technology](https://vignaniit.edu.in/). The curated entries and their source URLs are in `data/college-knowledge.json`, with retrieval in `knowledge.js`.
 
 ## Requirements
 
@@ -35,14 +45,15 @@ An AI-powered companion for students. The current version provides a chat interf
 
 6. Open [http://localhost:3000](http://localhost:3000).
 
-The application can start without a Gemini key so that the homepage and health check remain available. Chat requests return a configuration message until the key is set.
+The application can start without a Gemini key so the homepage and health check remain available. General AI chat requests return a configuration message until the key is set. The deterministic campus-information safety response does not require a Gemini key.
 
 ## Configuration
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | For AI chat | Server-side Google AI Studio API key |
+| `GEMINI_API_KEY` | For general AI chat | Server-side Google AI Studio API key |
 | `GEMINI_MODEL` | No | Model ID; defaults to `gemini-3.5-flash-lite` |
+| `COLLEGE_NAME` | No | Institution label for user-facing campus-data limitation messages; does not create a knowledge base |
 | `PORT` | No | Port; defaults to `3000` locally |
 | `NODE_ENV` | No | Runtime environment |
 
@@ -56,34 +67,34 @@ Run the built-in Node.js test suite:
 npm test
 ```
 
-The tests cover the health endpoint, static homepage, chat validation, missing AI configuration, and the AI response contract. They use a fake AI client and do not consume Gemini quota.
+Tests use a fake AI client and do not consume Gemini quota. They cover the health endpoint, redesigned homepage, request validation, campus-fact safeguards, conversation-context handling, missing AI configuration and the AI response contract.
 
 ## Deploy on Render
 
-This repository includes a `render.yaml` blueprint for a free Render web service.
+This repository includes a `render.yaml` Blueprint for a free Render web service.
 
 1. Open [Render](https://render.com/) and connect your GitHub account.
-2. Create a new Blueprint and select this repository.
-3. Confirm the service uses the `feature/production-readiness` branch.
+2. Create or open the Blueprint for this repository.
+3. The existing service is configured to deploy from `feature/production-readiness`; merge approved changes into that branch to update it.
 4. Add `GEMINI_API_KEY` as a secret environment variable in the Render dashboard.
 5. Deploy and wait for the health check to pass.
 6. Open the `onrender.com` URL shown by Render.
 
 Render free web services can sleep after inactivity and may take time to wake. Free hosting is suitable for a demo, not a guaranteed always-on production service.
 
-## Security notes
+## Security and reliability
 
 - API credentials stay on the server.
-- Request bodies are size-limited.
-- Chat questions have a character limit.
+- Request bodies and question lengths are limited.
 - The chat endpoint has a basic in-memory per-IP rate limit.
-- Student questions and provider responses are not written to application logs.
+- Student questions, API keys and raw provider responses are not written to application logs.
+- Conversation context is limited to a small recent window and is sent only to the configured AI endpoint to answer the current chat.
 - The rate limiter is per instance and resets when the service restarts; use a shared store if the application later scales to multiple instances.
 
-## Product roadmap
+## Next product phase
 
-1. Establish reliable API, deployment, and test foundations.
-2. Improve the student experience and responsive interface.
-3. Add verified campus-specific knowledge instead of invented college facts.
-4. Improve voice interaction, accessibility, and failure recovery.
+1. Connect an approved, source-tracked campus knowledge base.
+2. Add retrieval tests for college-specific facts and source citations.
+3. Add privacy controls and optional conversation export.
+4. Expand accessibility and cross-browser voice testing.
 5. Add monitoring and broader integration tests.

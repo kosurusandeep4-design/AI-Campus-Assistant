@@ -3,47 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Campus Assistant</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#101b36">
+    <meta name="description" content="CampusAI helps students understand subjects, plan studies and prepare for exams.">
+    <title>CampusAI — Your smarter campus companion</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
 </head>
 <body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <a class="brand" href="/" aria-label="CampusAI home">
+                <span class="brand-mark">C</span>
+                <span class="brand-name">Campus<span>AI</span></span>
+            </a>
 
-    <div class="container">
+            <div class="nav-section-label">WORKSPACE</div>
+            <button class="nav-item active" type="button" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span>AI Assistant</span>
+                <span class="nav-active-dot"></span>
+            </button>
 
-        <header>
-            <h1>🎓 AI Campus Assistant</h1>
-            <p>Your smart college companion</p>
-        </header>
+            <div class="nav-section-label quick-label">QUICK ACCESS</div>
+            <button class="nav-item prompt-link" type="button" data-prompt="Help me create a realistic study plan for my upcoming exams.">
+                <span class="nav-icon" aria-hidden="true">▤</span><span>Study planner</span>
+            </button>
+            <button class="nav-item prompt-link" type="button" data-prompt="Give me an effective exam preparation strategy with a revision plan.">
+                <span class="nav-icon" aria-hidden="true">✦</span><span>Exam preparation</span>
+            </button>
+            <button class="nav-item prompt-link" type="button" data-prompt="How can I improve my focus and productivity as a student?">
+                <span class="nav-icon" aria-hidden="true">◷</span><span>Student productivity</span>
+            </button>
 
-        <main class="chat-box">
-
-            <div id="chat">
-                <div class="message bot">
-                    Hello! 👋 Welcome to AI Campus Assistant.
-                    <br><br>
-                    Ask me anything about college, exams or subjects!
-                </div>
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-tip">
+                <div class="tip-symbol">✳</div>
+                <h3>Make progress, one question at a time.</h3>
+                <p>Get clear explanations, practical study ideas and thoughtful guidance.</p>
+                <button type="button" id="helpPrompt">Ask CampusAI <span aria-hidden="true">↗</span></button>
             </div>
-
-            <div class="input-area">
-                <input
-                    type="text"
-                    id="userInput"
-                    placeholder="Ask your question..."
-                >
-
-                <button id="sendBtn">Send</button>
-                <button id="micBtn" title="Voice input">🎙️</button>
+            <div class="profile-row">
+                <div class="profile-avatar">S</div>
+                <div class="profile-copy"><strong>Student</strong><span>Your learning space</span></div>
+                <span class="profile-menu" aria-hidden="true">•••</span>
             </div>
+        </aside>
 
+        <div class="mobile-backdrop" id="mobileOverlay"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>AI Assistant</strong></div>
+                <div class="topbar-status"><span class="status-dot"></span><span>AI assistant ready</span><div class="top-avatar">S</div></div>
+            </header>
+
+            <div class="page-content">
+                <section class="welcome-section">
+                    <div class="welcome-copy">
+                        <div class="eyebrow"><span>✦</span> YOUR SMART CAMPUS COMPANION</div>
+                        <h1>Good day. What can I <em>help you with?</em></h1>
+                        <p>Your space to learn, explore and make campus life a little easier.</p>
+                    </div>
+                    <div class="welcome-art" aria-hidden="true">
+                        <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
+                        <div class="art-glow"></div><div class="art-center">✦</div>
+                        <span class="art-spark spark-a">✧</span><span class="art-spark spark-b">✦</span>
+                    </div>
+                </section>
+
+                <section class="suggestions-section" aria-labelledby="suggestionsTitle">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">GET STARTED</span><h2 id="suggestionsTitle">Explore what you can do</h2></div>
+                        <span class="section-hint">Choose a prompt to get started</span>
+                    </div>
+                    <div class="suggestion-grid">
+                        <button class="suggestion-card" type="button" data-prompt="Explain a difficult subject in simple terms and give me a practical example.">
+                            <span class="suggestion-icon icon-violet">▧</span><strong>Understand a subject</strong><span>Break down complex topics into simple explanations.</span><b aria-hidden="true">↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Help me prepare a realistic study schedule for my exams.">
+                            <span class="suggestion-icon icon-blue">◷</span><strong>Plan my studies</strong><span>Build a focused study routine that works for me.</span><b aria-hidden="true">↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Give me practical tips and a revision strategy for my college exams.">
+                            <span class="suggestion-icon icon-amber">✧</span><strong>Prepare for exams</strong><span>Get revision strategies and practice ideas.</span><b aria-hidden="true">↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Suggest useful skills, beginner projects and ways to prepare for my career.">
+                            <span class="suggestion-icon icon-green">⌁</span><strong>Build my future</strong><span>Explore skills, projects and career preparation.</span><b aria-hidden="true">↗</b>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="chat-panel" aria-label="AI assistant conversation">
+                    <div class="chat-header">
+                        <div class="assistant-identity">
+                            <div class="assistant-mark">✦</div>
+                            <div><strong>CampusAI Assistant</strong><span><i></i> Online · Ready to help</span></div>
+                        </div>
+                        <button class="new-chat-button" id="clearBtn" type="button"><span aria-hidden="true">↻</span> New chat</button>
+                    </div>
+
+                    <div class="chat-messages" id="chat" aria-live="polite" aria-relevant="additions text">
+                        <div class="message-row assistant-row">
+                            <div class="message-avatar">✦</div>
+                            <div class="message assistant-message">
+                                <div class="message-meta"><strong>CampusAI</strong><span>JUST NOW</span></div>
+                                <p>Hello! 👋 I'm your AI campus companion. Ask me about your studies, exam preparation, productivity or student life. What would you like to explore today?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="composer-area" id="chatForm">
+                        <label class="sr-only" for="userInput">Your question</label>
+                        <textarea id="userInput" rows="1" maxlength="2000" placeholder="Ask anything about your studies or campus life..." autocomplete="off"></textarea>
+                        <div class="composer-footer">
+                            <span class="privacy-note">AI can make mistakes. Verify important information.</span>
+                            <div class="composer-actions">
+                                <button class="voice-button" id="micBtn" type="button" aria-label="Use voice input" title="Voice input">♩</button>
+                                <button class="send-button" id="sendBtn" type="submit"><span>Send</span><b aria-hidden="true">↑</b></button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mobile-footnote">Powered by AI · Made for students</div>
+                </section>
+
+                <footer class="page-footer"><span>© 2026 CampusAI</span><span>Built to make student life simpler <b>✦</b></span></footer>
+            </div>
         </main>
-
-        <footer>
-            <p>Powered by AI | Built for Students ❤️</p>
-        </footer>
-
     </div>
-
-    <script src="script.js"></script>
 </body>
 </html>
