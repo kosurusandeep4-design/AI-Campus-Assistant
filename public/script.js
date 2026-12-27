@@ -107,6 +107,8 @@ const MAX_CONTEXT_MESSAGES = 12;
 let conversations = loadConversations();
 let activeConversationId = null;
 let isSending = false;
+let activeChatRequestId = 0;
+let activeChatAbortController = null;
 let recognition = null;
 
 function loadConversations() {
@@ -892,6 +894,15 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
     if (previousUserId !== nextUserId &&
         (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) {
+        // Stop any in-flight chat belonging to the previous identity. Its
+        // response must not be rendered or spoken in the next account's UI.
+        stopSpeech();
+        ++activeChatRequestId;
+        activeChatAbortController?.abort();
+        activeChatAbortController = null;
+        isSending = false;
+        sendBtn.disabled = false;
+        sendBtn.querySelector("span").textContent = "Send";
         const transition = ++authAccountTransition;
         showAuthScreen(true);
         window.setTimeout(() => {
@@ -1114,6 +1125,10 @@ async function sendMessage(prefilledQuestion) {
     }
 
     isSending = true;
+    const requestId = ++activeChatRequestId;
+    const requestUserId = supabaseSession?.user?.id || null;
+    const abortController = new AbortController();
+    activeChatAbortController = abortController;
     input.value = "";
     selectedAttachments = [];
     renderAttachmentTray();
@@ -1153,11 +1168,14 @@ async function sendMessage(prefilledQuestion) {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${accessToken}`
             },
-            body: JSON.stringify({ question, history, webSearch: webSearchToggle.checked })
+            body: JSON.stringify({ question, history, webSearch: webSearchToggle.checked }),
+            signal: abortController.signal
         });
+        if (requestId !== activeChatRequestId || (supabaseSession?.user?.id || null) !== requestUserId) return;
         let data;
         try { data = await response.json(); }
         catch { throw new Error("The server returned an unreadable response. Please try again."); }
+        if (requestId !== activeChatRequestId || (supabaseSession?.user?.id || null) !== requestUserId) return;
         if (!response.ok) throw new Error(data.error || "CampusAI couldn't answer. Please try again.");
         if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("CampusAI returned an empty answer. Please try again.");
 
@@ -1181,6 +1199,7 @@ async function sendMessage(prefilledQuestion) {
         }
     } catch (error) {
         loadingRow.remove();
+        if (requestId !== activeChatRequestId || (supabaseSession?.user?.id || null) !== requestUserId) return;
         const errorMessage = {
             id: makeId(),
             role: "assistant",
@@ -1192,10 +1211,15 @@ async function sendMessage(prefilledQuestion) {
         saveConversations();
         renderChat();
     } finally {
-        isSending = false;
-        sendBtn.disabled = false;
-        sendBtn.querySelector("span").textContent = "Send";
-        input.focus();
+        // A previous account's request must never reset controls belonging to
+        // a newer request started after an account switch.
+        if (requestId === activeChatRequestId) {
+            activeChatAbortController = null;
+            isSending = false;
+            sendBtn.disabled = false;
+            sendBtn.querySelector("span").textContent = "Send";
+            input.focus();
+        }
     }
 }
 
