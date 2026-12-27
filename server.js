@@ -3,6 +3,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const { GoogleGenAI } = require("@google/genai");
 const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
+const { normalize: normalizeSafeHttpsUrl } = require("./public/safe-url");
 
 dotenv.config();
 
@@ -141,13 +142,12 @@ async function searchWeb(query, fetchImpl = globalThis.fetch, { campusOnly = fal
     if (!Array.isArray(rows)) return [];
     return rows.slice(0, 3).flatMap((item) => {
         if (!item || typeof item.url !== "string" || typeof item.title !== "string") return [];
-        let url;
-        try { url = new URL(item.url); } catch { return []; }
-        if (url.protocol !== "https:" || url.username || url.password) return [];
+        const safeUrl = normalizeSafeHttpsUrl(item.url);
+        if (!safeUrl) return [];
         const content = String(item.markdown || item.description || item.snippet || item.highlights?.join("\n") || "").trim();
         return [{
             title: item.title.slice(0, 200),
-            url: url.href.slice(0, 1200),
+            url: safeUrl.slice(0, 1200),
             content: content.slice(0, 6500)
         }];
     });
@@ -156,14 +156,7 @@ async function searchWeb(query, fetchImpl = globalThis.fetch, { campusOnly = fal
 function sanitizeWebCitations(answer, results) {
     const allowedUrls = new Set(
         (Array.isArray(results) ? results : [])
-            .map((item) => {
-                try {
-                    const url = new URL(item.url);
-                    return url.protocol === "https:" ? url.href : null;
-                } catch {
-                    return null;
-                }
-            })
+            .map((item) => normalizeSafeHttpsUrl(item?.url))
             .filter(Boolean)
     );
 
