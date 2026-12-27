@@ -102,7 +102,7 @@ function buildWebContext(results) {
     ].join("\n\n");
 }
 
-function createApp({ aiClient = createGeminiClient() fetchImpl = globalThis.fetch } = {}) {
+function createApp({ aiClient = createGeminiClient(), fetchImpl = globalThis.fetch } = {}) {
     const app = express();
     const requestCounts = new Map();
     let rateLimitSweepCounter = 0;
