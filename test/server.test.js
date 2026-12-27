@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { normalize } = require("../public/safe-url");
 const assert = require("node:assert/strict");
 const { createApp, isCampusFactQuestion, buildCampusKnowledgeQuery, normalizeHistory, buildModelInput, verifySupabaseAccessToken } = require("../server");
 
@@ -466,3 +467,16 @@ test("VIIT NAAC questions return the verified accreditation answer without calli
     });
 });
 
+
+
+test("external link normalization allows only credential-free HTTPS URLs", () => {
+    assert.equal(normalize("https://example.com/path?q=1"), "https://example.com/path?q=1");
+    assert.equal(normalize("https://example.com:443/path"), "https://example.com/path");
+    assert.equal(normalize("http://example.com"), null);
+    assert.equal(normalize("javascript:alert(1)"), null);
+    assert.equal(normalize("//example.com/path"), null);
+    assert.equal(normalize("https://user:pass@example.com/"), null);
+    assert.equal(normalize("https://@example.com/"), null);
+    assert.equal(normalize("not a URL"), null);
+    assert.equal(normalize(""), null);
+});
