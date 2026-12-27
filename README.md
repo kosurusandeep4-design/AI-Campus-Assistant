@@ -98,3 +98,21 @@ Render free web services can sleep after inactivity and may take time to wake. F
 3. Add privacy controls and optional conversation export.
 4. Expand accessibility and cross-browser voice testing.
 5. Add monitoring and broader integration tests.
+
+
+## General-purpose assistant and chat history
+
+CampusAI is designed as a friendly general-purpose assistant for learning, writing, coding, planning and everyday questions. Its curated Vignan's Institute of Information Technology knowledge is used only when a question clearly refers to that institution. The assistant must not confuse Vignan's VIIT in Visakhapatnam with Vishwakarma Institute of Information Technology in Pune.
+
+### Conversation history
+
+- Conversations are saved in the current browser using localStorage.
+- Users can start a new chat, search saved chats, reopen previous conversations, rename them and delete them.
+- When a previous conversation is reopened, its recent messages are sent as context so follow-up questions can continue naturally.
+- Up to 50 conversations are retained in the browser.
+- This is device/browser-local storage: history does not sync across browsers or devices and may be lost if the browser's site data is cleared.
+- The server does not persist provider-side conversation state; requests use the selected conversation's recent history and Gemini storage is disabled.
+
+### Free-service approach
+
+The existing Google AI Studio Gemini API integration remains configurable through `GEMINI_API_KEY` and `GEMINI_MODEL`. No paid database, hosted vector store or additional paid service is required for local chat history. Google AI Studio quotas and model availability are controlled by Google and can change; check its current terms before relying on a free quota.
