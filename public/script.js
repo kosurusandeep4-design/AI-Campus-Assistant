@@ -858,6 +858,16 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
     // Supabase broadcasts auth changes across tabs. Switch local storage before
     // showing another account's chat history in this tab.
+    // A cross-tab sign-out can arrive before initial getSession() has populated
+    // supabaseSession. In that case both IDs are null, but it must still invalidate
+    // the pending restore and keep the sign-in screen visible.
+    if (event === "SIGNED_OUT" && !previousUserId && !nextUserId) {
+        ++authAccountTransition;
+        showAuthScreen(true);
+        setAuthMode("signIn");
+        return;
+    }
+
     if (previousUserId !== nextUserId &&
         (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) {
         const transition = ++authAccountTransition;
