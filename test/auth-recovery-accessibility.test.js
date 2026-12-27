@@ -58,3 +58,16 @@ test("3D welcome screen remains vertically reachable on short mobile viewports",
     assert.match(mobileWelcome, /\.welcome-3d\{[^}]*overflow-y:auto/);
     assert.match(mobileWelcome, /\.welcome-main\{flex:0 0 auto\}/);
 });
+
+test("initial session restoration cannot overwrite a newer sign-in or sign-out event", () => {
+    const initStart = script.indexOf("async function initializeAuth()");
+    const initEnd = script.indexOf("\nauthForm.addEventListener", initStart);
+    const initialize = script.slice(initStart, initEnd);
+    assert.match(initialize, /const transitionAtStart = authAccountTransition/);
+    assert.match(initialize, /await supabaseClient\.auth\.getSession\(\)[\s\S]*?if \(transitionAtStart !== authAccountTransition\) return;/);
+    const listenerStart = script.indexOf("let authAccountTransition = 0;");
+    const listenerEnd = script.indexOf("\nfunction cleanTextForSpeech", listenerStart);
+    const listener = script.slice(listenerStart, listenerEnd);
+    assert.match(listener, /const transition = \+\+authAccountTransition/);
+    assert.match(listener, /event === "SIGNED_IN"[\s\S]*?event === "SIGNED_OUT"/);
+});
