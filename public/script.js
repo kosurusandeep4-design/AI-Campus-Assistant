@@ -1010,9 +1010,14 @@ async function sendMessage(prefilledQuestion) {
 
     try {
         const history = current.messages.slice(0, -1).slice(-MAX_CONTEXT_MESSAGES);
+        const accessToken = supabaseSession?.access_token;
+        if (!accessToken) throw new Error("Your session has expired. Please sign in again.");
         const response = await fetch("/api/chat", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`
+            },
             body: JSON.stringify({ question, history, webSearch: webSearchToggle.checked })
         });
         let data;
