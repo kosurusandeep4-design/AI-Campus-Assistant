@@ -869,14 +869,13 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
                 if (activeStorageUserId !== nextUserId) {
                     activateAccountStorage(nextUserId);
                     renderChat();
+                    // Show this account's local history immediately; cloud restore can finish in the background.
+                    showAuthScreen(false);
                     void loadCloudConversations().catch((error) => {
                         if (supabaseSession?.user?.id !== nextUserId) return;
                         savedIndicator.textContent = "Cloud history unavailable";
                         savedIndicator.classList.add("save-error");
                         console.error("Cloud history load failed:", error.message);
-                    }).finally(() => {
-                        if (supabaseSession?.user?.id === nextUserId &&
-                            transition === authAccountTransition) showAuthScreen(false);
                     });
                 } else {
                     showAuthScreen(false);
