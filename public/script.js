@@ -37,6 +37,7 @@ const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 const authMessage = document.getElementById("authMessage");
 const shareChatBtn = document.getElementById("shareChatBtn");
 const signOutBtn = document.getElementById("signOutBtn");
+const upgradeAccountBtn = document.getElementById("upgradeAccountBtn");
 let authMode = "signIn";
 const THEME_KEY = "campusai.theme.v1";
 const welcomeSection = document.getElementById("welcomeSection");
@@ -506,6 +507,7 @@ function setProfile(session) {
     document.getElementById("profileName").textContent = isGuest ? "Guest workspace" : (user?.email || "CampusAI account");
     document.getElementById("profileEmail").textContent = isGuest ? "Guest · this device/session" : "Cloud-synced account";
     document.getElementById("profileAvatar").textContent = isGuest ? "G" : (user?.email?.[0] || "U").toUpperCase();
+    upgradeAccountBtn.hidden = !isGuest;
     signOutBtn.textContent = "Sign out";
     signOutBtn.title = isGuest ? "Guest chats may become inaccessible after sign out" : "Sign out of CampusAI";
 }
@@ -683,6 +685,11 @@ forgotPasswordBtn.addEventListener("click", async () => {
     if (!email) return showAuthMessage("Enter your email address first.", "error");
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
     showAuthMessage(error ? error.message : "Password reset instructions have been sent if the account exists.", error ? "error" : "success");
+});
+upgradeAccountBtn.addEventListener("click", () => {
+    showAuthScreen(true);
+    setAuthMode("signUp");
+    showAuthMessage("Add an email and password to keep your guest chats if you change devices.", "success");
 });
 signOutBtn.addEventListener("click", async () => {
     if (supabaseSession?.user?.is_anonymous && !window.confirm("Guest accounts cannot be recovered after sign out or clearing browser data. Sign out anyway?")) return;
