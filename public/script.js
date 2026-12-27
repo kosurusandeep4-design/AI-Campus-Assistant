@@ -128,10 +128,128 @@ function addSourceLinks(container, sources) {
     if (sourceList.querySelector("a")) container.appendChild(sourceList);
 }
 
+function appendInlineMarkdown(parent, text) {
+    const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g;
+    let cursor = 0;
+    for (const match of text.matchAll(pattern)) {
+        if (match.index > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        const token = match[0];
+        let node;
+        if (token.startsWith("**") || token.startsWith("__")) {
+            node = document.createElement("strong");
+            node.textContent = token.slice(2, -2);
+        } else if (token.startsWith("*") || token.startsWith("_")) {
+            node = document.createElement("em");
+            node.textContent = token.slice(1, -1);
+        } else if (token.startsWith("\x60")) {
+            node = document.createElement("code");
+            node.textContent = token.slice(1, -1);
+        } else {
+            const parts = token.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+            node = document.createElement("a");
+            node.textContent = parts[1];
+            node.href = parts[2];
+            node.target = "_blank";
+            node.rel = "noopener noreferrer";
+        }
+        parent.appendChild(node);
+        cursor = match.index + token.length;
+    }
+    if (cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+}
+
+function renderFormattedContent(container, content) {
+    const lines = String(content || "").replace(/\r\n?/g, "\n").split("\n");
+    let paragraph = [];
+    let activeList = null;
+    let activeListType = "";
+    let codeBlock = null;
+
+    function flushParagraph() {
+        if (!paragraph.length) return;
+        const element = document.createElement("p");
+        element.className = "formatted-paragraph";
+        paragraph.forEach((line, index) => {
+            if (index) element.appendChild(document.createElement("br"));
+            appendInlineMarkdown(element, line);
+        });
+        container.appendChild(element);
+        paragraph = [];
+    }
+    function flushList() { activeList = null; activeListType = ""; }
+    function addListItem(type, value) {
+        if (!activeList || activeListType !== type) {
+            flushParagraph();
+            flushList();
+            activeList = document.createElement(type);
+            activeListType = type;
+            container.appendChild(activeList);
+        }
+        const item = document.createElement("li");
+        appendInlineMarkdown(item, value);
+        activeList.appendChild(item);
+    }
+
+    for (const line of lines) {
+        if (line.trim().startsWith("\x60\x60\x60")) {
+            flushParagraph();
+            flushList();
+            if (codeBlock) {
+                container.appendChild(codeBlock);
+                codeBlock = null;
+            } else {
+                codeBlock = document.createElement("pre");
+                codeBlock.className = "formatted-code";
+            }
+            continue;
+        }
+        if (codeBlock) {
+            codeBlock.textContent += (codeBlock.textContent ? "\n" : "") + line;
+            continue;
+        }
+        const value = line.trim();
+        if (!value) { flushParagraph(); flushList(); continue; }
+        const heading = value.match(/^(#{1,3})\s+(.+)$/);
+        if (heading) {
+            flushParagraph(); flushList();
+            const element = document.createElement("h" + (heading[1].length + 1));
+            appendInlineMarkdown(element, heading[2]);
+            container.appendChild(element);
+            continue;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(value)) {
+            flushParagraph(); flushList();
+            container.appendChild(document.createElement("hr"));
+            continue;
+        }
+        const unordered = value.match(/^[-*•]\s+(.+)$/);
+        const ordered = value.match(/^\d+[.)]\s+(.+)$/);
+        if (unordered || ordered) {
+            addListItem(ordered ? "ol" : "ul", (unordered || ordered)[1]);
+            continue;
+        }
+        if (value.startsWith(">")) {
+            flushParagraph(); flushList();
+            const quote = document.createElement("blockquote");
+            appendInlineMarkdown(quote, value.replace(/^>\s?/, ""));
+            container.appendChild(quote);
+            continue;
+        }
+        flushList();
+        paragraph.push(value);
+    }
+    flushParagraph();
+    if (codeBlock) container.appendChild(codeBlock);
+}
+
+function isEmailDraft(content) {
+    return /(^|\n)\s*subject:\s*/i.test(content) &&
+        /(^|\n)\s*(dear|hello|hi)\b/i.test(content);
+}
+
 function renderMessage(message) {
     const row = document.createElement("div");
     row.className = message.role === "user" ? "message-row user-row" : "message-row assistant-row";
-
     if (message.role !== "user") {
         const avatar = document.createElement("div");
         avatar.className = "message-avatar";
@@ -141,7 +259,9 @@ function renderMessage(message) {
     }
 
     const bubble = document.createElement("article");
+    const emailDraft = message.role === "assistant" && isEmailDraft(message.content);
     bubble.className = message.role === "user" ? "message user-message" : "message assistant-message";
+    if (emailDraft) bubble.classList.add("email-draft");
 
     const meta = document.createElement("div");
     meta.className = "message-meta";
@@ -150,12 +270,18 @@ function renderMessage(message) {
     const time = document.createElement("time");
     time.textContent = formatTime(message.timestamp);
     meta.append(author, time);
+    if (emailDraft) {
+        const label = document.createElement("span");
+        label.className = "draft-label";
+        label.textContent = "EMAIL DRAFT";
+        meta.appendChild(label);
+    }
     bubble.appendChild(meta);
 
-    const paragraph = document.createElement("p");
-    paragraph.className = "message-content";
-    paragraph.textContent = message.content;
-    bubble.appendChild(paragraph);
+    const content = document.createElement("div");
+    content.className = "message-content formatted-content";
+    renderFormattedContent(content, message.content);
+    bubble.appendChild(content);
 
     if (message.role === "assistant") {
         addSourceLinks(bubble, message.sources);
@@ -163,13 +289,13 @@ function renderMessage(message) {
         actions.className = "message-actions";
         const copyButton = document.createElement("button");
         copyButton.type = "button";
-        copyButton.textContent = "Copy";
-        copyButton.setAttribute("aria-label", "Copy response");
+        copyButton.textContent = emailDraft ? "Copy email" : "Copy";
+        copyButton.setAttribute("aria-label", emailDraft ? "Copy email draft" : "Copy response");
         copyButton.addEventListener("click", async () => {
             try {
                 await navigator.clipboard.writeText(message.content);
                 copyButton.textContent = "Copied";
-                window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1400);
+                window.setTimeout(() => { copyButton.textContent = emailDraft ? "Copy email" : "Copy"; }, 1400);
             } catch {
                 copyButton.textContent = "Copy unavailable";
             }
@@ -181,11 +307,9 @@ function renderMessage(message) {
         actions.append(copyButton, speakButton);
         bubble.appendChild(actions);
     }
-
     row.appendChild(bubble);
     chat.appendChild(row);
 }
-
 function renderEmptyState() {
     const wrapper = document.createElement("div");
     wrapper.className = "empty-chat-state";
