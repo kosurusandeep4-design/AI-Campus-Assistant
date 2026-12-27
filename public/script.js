@@ -1,4 +1,5 @@
 const { createClient } = window.supabase;
+const normalizeSafeHttpsUrl = window.CampusAISafeUrl.normalize;
 
 const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
@@ -219,11 +220,10 @@ function addSourceLinks(container, sources) {
 
     sources.forEach((source) => {
         if (typeof source?.url !== "string") return;
-        let url;
-        try { url = new URL(source.url); } catch { return; }
-        if (url.protocol !== "https:" || url.username || url.password) return;
+        const safeUrl = normalizeSafeHttpsUrl(source.url);
+        if (!safeUrl) return;
         const link = document.createElement("a");
-        link.href = url.href;
+        link.href = safeUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = source.title || "Official VIIT source";
@@ -251,11 +251,16 @@ function appendInlineMarkdown(parent, text) {
             node.textContent = token.slice(1, -1);
         } else {
             const parts = token.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
-            node = document.createElement("a");
-            node.textContent = parts[1];
-            node.href = parts[2];
-            node.target = "_blank";
-            node.rel = "noopener noreferrer";
+            const safeUrl = parts && normalizeSafeHttpsUrl(parts[2]);
+            if (!safeUrl) {
+                node = document.createTextNode(token);
+            } else {
+                node = document.createElement("a");
+                node.textContent = parts[1];
+                node.href = safeUrl;
+                node.target = "_blank";
+                node.rel = "noopener noreferrer";
+            }
         }
         parent.appendChild(node);
         cursor = match.index + token.length;
@@ -1332,9 +1337,11 @@ function normalizeImportedConversations(value) {
             timestamp: Number.isFinite(message.timestamp) ? message.timestamp : Date.now(),
             ...(message.role === "assistant" && typeof message.source === "string" ? { source: message.source.slice(0, 80) } : {}),
             ...(message.role === "assistant" && Array.isArray(message.sources) ? {
-                sources: message.sources.slice(0, 10).filter((source) =>
-                    source && typeof source.title === "string" && typeof source.url === "string" && source.url.startsWith("https://")
-                ).map((source) => ({ title: source.title.slice(0, 200), url: source.url.slice(0, 1000) }))
+                sources: message.sources.slice(0, 10).flatMap((source) => {
+                    if (!source || typeof source.title !== "string") return [];
+                    const safeUrl = normalizeSafeHttpsUrl(source.url);
+                    return safeUrl ? [{ title: source.title.slice(0, 200), url: safeUrl }] : [];
+                })
             } : {})
         }));
         if (!messages.length) return [];
