@@ -730,6 +730,7 @@ async function initializeAuth() {
         return;
     }
     supabaseSession = data.session;
+    window.CampusAICompleteWelcome?.();
     activateAccountStorage(supabaseSession.user.id);
     showAuthScreen(false);
     setProfile(supabaseSession);
@@ -937,7 +938,10 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
         }, 0);
         return;
     }
-    if (session) showAuthScreen(false);
+    if (session) {
+        window.CampusAICompleteWelcome?.();
+        showAuthScreen(false);
+    }
 });
 
 function cleanTextForSpeech(value) {
