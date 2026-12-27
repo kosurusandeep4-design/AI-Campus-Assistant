@@ -17,6 +17,15 @@ const welcomeSection = document.getElementById("welcomeSection");
 const suggestionsSection = document.getElementById("suggestionsSection");
 const conversationHeading = document.getElementById("conversationHeading");
 const savedIndicator = document.getElementById("savedIndicator");
+const fileInput = document.getElementById("fileInput");
+const attachmentTray = document.getElementById("attachmentTray");
+const autoReadToggle = document.getElementById("autoReadToggle");
+const AUTO_READ_KEY = "campusai.autoRead.v1";
+const MAX_FILE_COUNT = 4;
+const MAX_FILE_SIZE = 150 * 1024;
+let selectedAttachments = [];
+let autoReadEnabled = localStorage.getItem(AUTO_READ_KEY) === "true";
+autoReadToggle.checked = autoReadEnabled;
 
 const STORAGE_KEY = "campusai.conversations.v1";
 const MAX_CONVERSATIONS = 50;
@@ -529,6 +538,61 @@ function speakText(text, button) {
     }, 100);
 }
 
+function renderAttachmentTray() {
+    attachmentTray.replaceChildren();
+    attachmentTray.hidden = selectedAttachments.length === 0;
+    selectedAttachments.forEach((file, index) => {
+        const chip = document.createElement("span");
+        chip.className = "attachment-chip";
+        const name = document.createElement("span");
+        name.textContent = file.name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + file.name);
+        remove.addEventListener("click", () => {
+            selectedAttachments.splice(index, 1);
+            renderAttachmentTray();
+        });
+        chip.append(name, remove);
+        attachmentTray.appendChild(chip);
+    });
+}
+
+fileInput.addEventListener("change", async () => {
+    const incoming = Array.from(fileInput.files || []);
+    fileInput.value = "";
+    if (selectedAttachments.length + incoming.length > MAX_FILE_COUNT) {
+        savedIndicator.textContent = "Attach up to 4 files at once";
+        return;
+    }
+    for (const file of incoming) {
+        if (file.size > MAX_FILE_SIZE) {
+            savedIndicator.textContent = file.name + " is larger than 150 KB";
+            continue;
+        }
+        if (!/\.(txt|md|csv|json|js|ts|py|html|css|xml|log)$/i.test(file.name)) {
+            savedIndicator.textContent = "Use text, code, CSV or JSON files";
+            continue;
+        }
+        try {
+            const content = await file.text();
+            selectedAttachments.push({ name: file.name, content: content.slice(0, 12000) });
+        } catch {
+            savedIndicator.textContent = "Couldn't read " + file.name;
+        }
+    }
+    renderAttachmentTray();
+    input.focus();
+});
+
+autoReadToggle.addEventListener("change", () => {
+    autoReadEnabled = autoReadToggle.checked;
+    localStorage.setItem(AUTO_READ_KEY, String(autoReadEnabled));
+    if (!autoReadEnabled) stopSpeech();
+    savedIndicator.textContent = autoReadEnabled ? "Auto-read is on" : "Auto-read is off";
+});
+
 function resizeInput() {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 140) + "px";
@@ -536,11 +600,22 @@ function resizeInput() {
 
 async function sendMessage(prefilledQuestion) {
     if (isSending) return;
-    const question = (typeof prefilledQuestion === "string" ? prefilledQuestion : input.value).trim();
-    if (!question) { input.focus(); return; }
+    const typedQuestion = (typeof prefilledQuestion === "string" ? prefilledQuestion : input.value).trim();
+    if (!typedQuestion && !selectedAttachments.length) { input.focus(); return; }
+    const attachmentContext = selectedAttachments.map((file) =>
+        "\n\n[Attached file: " + file.name + "]\n" + file.content
+    ).join("");
+    const question = (typedQuestion || "Please review the attached file(s).") + attachmentContext;
+    if (question.length > 17000) {
+        savedIndicator.textContent = "Please use smaller files or less text";
+        savedIndicator.classList.add("save-error");
+        return;
+    }
 
     isSending = true;
     input.value = "";
+    selectedAttachments = [];
+    renderAttachmentTray();
     resizeInput();
     sendBtn.disabled = true;
     sendBtn.querySelector("span").textContent = "Sending";
@@ -592,6 +667,11 @@ async function sendMessage(prefilledQuestion) {
         saveConversations();
         loadingRow.remove();
         renderChat();
+        if (autoReadEnabled) {
+            const speechButtons = chat.querySelectorAll(".assistant-message .message-actions button:last-child");
+            const latestAssistant = speechButtons[speechButtons.length - 1];
+            if (latestAssistant) speakText(assistantMessage.content, latestAssistant);
+        }
     } catch (error) {
         loadingRow.remove();
         const errorMessage = {

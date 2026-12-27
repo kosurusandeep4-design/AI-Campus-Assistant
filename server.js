@@ -7,7 +7,7 @@ const { retrieveCampusKnowledge, formatCampusAnswer } = require("./knowledge");
 dotenv.config();
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-const MAX_QUESTION_LENGTH = 2000;
+const MAX_QUESTION_LENGTH = 18000;
 const MAX_HISTORY_MESSAGES = 12;
 const MAX_HISTORY_MESSAGE_LENGTH = 900;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -75,7 +75,7 @@ function createApp({ aiClient = createGeminiClient() } = {}) {
         next();
     });
 
-    app.use(express.json({ limit: "24kb" }));
+    app.use(express.json({ limit: "64kb" }));
     app.use("/api", (req, res, next) => {
         res.setHeader("Cache-Control", "no-store");
         next();
