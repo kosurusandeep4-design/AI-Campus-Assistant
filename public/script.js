@@ -468,7 +468,8 @@ function renderHistory() {
         remove.addEventListener("click", (event) => {
             event.stopPropagation();
             if (!window.confirm("Delete this conversation? This cannot be undone.")) return;
-            conversations = conversations.filter((chatItem) => chatItem.id !== item.id);\n            deleteCloudConversation(item.id);
+            conversations = conversations.filter((chatItem) => chatItem.id !== item.id);
+            deleteCloudConversation(item.id);
             if (activeConversationId === item.id) activeConversationId = null;
             saveConversations();
             renderChat();
@@ -604,6 +605,7 @@ async function openSharedConversation(token) {
     document.querySelector(".composer-area").hidden = true;
     shareChatBtn.hidden = true;
     signOutBtn.hidden = true;
+    upgradeAccountBtn.hidden = true;
 }
 async function initializeAuth() {
     const shareToken = new URLSearchParams(location.search).get("share");
@@ -738,7 +740,8 @@ supabase.auth.onAuthStateChange((_event, session) => {
         setProfile(session);
     }
 });
-\nfunction cleanTextForSpeech(value) {
+
+function cleanTextForSpeech(value) {
     return String(value || "")
         .replace(/\x60{3}[\w-]*\n?([\s\S]*?)\x60{3}/g, "$1")
         .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -965,6 +968,7 @@ async function sendMessage(prefilledQuestion) {
         if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("CampusAI returned an empty answer. Please try again.");
 
         const assistantMessage = {
+            id: makeId(),
             role: "assistant",
             content: data.answer,
             timestamp: Date.now(),
@@ -984,6 +988,7 @@ async function sendMessage(prefilledQuestion) {
     } catch (error) {
         loadingRow.remove();
         const errorMessage = {
+            id: makeId(),
             role: "assistant",
             content: error.message || "Something went wrong. Please try again.",
             timestamp: Date.now()
