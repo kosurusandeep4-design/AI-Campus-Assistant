@@ -72,7 +72,7 @@ function formatCampusAnswer(results) {
         `Here is what Vignan's Institute of Information Technology (VIIT) publishes on its official website:`,
         ...bullets,
         "For the latest changes, confirm details with the relevant college office or official page."
-    ].join("\\n\\n");
+    ].join("\n\n");
 }
 
 module.exports = { retrieveCampusKnowledge, formatCampusAnswer, reviewedOn: data.reviewedOn };
