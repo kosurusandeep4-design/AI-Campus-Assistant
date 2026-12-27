@@ -422,22 +422,22 @@ let speechRunId = 0;
 
 function cleanTextForSpeech(value) {
     return String(value || "")
-        .replace(/```[\\w-]*\\n?([\\s\\S]*?)```/g, "$1")
-        .replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, "$1")
-        .replace(/\\[([^\\]]+)\\]\\(https?:\\/\\/[^)]+\\)/g, "$1")
-        .replace(/https?:\\/\\/\\S+/g, "")
-        .replace(/^\\s{0,3}#{1,6}\\s+/gm, "")
-        .replace(/^\\s*[-*+]\\s+/gm, "")
-        .replace(/^\\s*\\d+[.)]\\s+/gm, "")
-        .replace(/^\\s*>\\s?/gm, "")
-        .replace(/\\*\\*(.*?)\\*\\*/g, "$1")
+        .replace(/\x60{3}[\w-]*\n?([\s\S]*?)\x60{3}/g, "$1")
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+        .replace(/^\s*[-*+]\s+/gm, "")
+        .replace(/^\s*\d+[.)]\s+/gm, "")
+        .replace(/^\s*>\s?/gm, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
         .replace(/__(.*?)__/g, "$1")
-        .replace(/\\*(.*?)\\*/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
         .replace(/_(.*?)_/g, "$1")
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/\\|/g, " ")
-        .replace(/[\\t ]+/g, " ")
-        .replace(/\\n{3,}/g, "\\n\\n")
+        .replace(/\x60([^\x60]+)\x60/g, "$1")
+        .replace(/\|/g, " ")
+        .replace(/[\t ]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
         .trim();
 }
 
@@ -469,12 +469,11 @@ function stopSpeech() {
 
 function speakText(text, button) {
     if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-        if (button) button.textContent = "Audio unavailable";
+        button.textContent = "Audio unavailable";
         return;
     }
 
-    const cleanText = cleanTextForSpeech(text);
-    const chunks = splitSpeechIntoChunks(cleanText);
+    const chunks = splitSpeechIntoChunks(cleanTextForSpeech(text));
     if (!chunks.length) {
         button.textContent = "Nothing to read";
         window.setTimeout(() => { button.textContent = "Read aloud"; }, 1600);
@@ -512,7 +511,7 @@ function speakText(text, button) {
             if (runId !== speechRunId) return;
             if (event.error !== "canceled" && event.error !== "interrupted") {
                 button.textContent = "Audio unavailable";
-                button.title = "Your browser could not play speech. Check the device volume and browser sound settings.";
+                button.title = "Check your device volume and browser sound settings.";
                 window.setTimeout(() => {
                     if (activeSpeechButton === button) stopSpeech();
                     button.textContent = "Read aloud";
@@ -524,7 +523,7 @@ function speakText(text, button) {
         window.speechSynthesis.speak(utterance);
     }
 
-    // Chrome can occasionally ignore the first utterance immediately after cancel().
+    // A short delay after cancel() avoids a Chrome speech queue race.
     window.setTimeout(() => {
         if (runId === speechRunId) speakNext();
     }, 100);
