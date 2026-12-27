@@ -5,7 +5,7 @@ const { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, veri
 const TEST_ACCESS_TOKEN = "campusai-test-access-token";
 
 function createTestApp(options = {}) {
-    return createTestApp({
+    return createApp({
         verifyAccessToken: async (token) => token === TEST_ACCESS_TOKEN
             ? { status: "valid", user: { id: "test-user" } }
             : { status: "invalid" },
