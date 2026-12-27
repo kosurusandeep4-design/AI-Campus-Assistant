@@ -154,10 +154,12 @@ test("chat reports missing AI configuration without crashing the server", async 
 
 test("chat returns the generated answer from the AI client", async () => {
     let receivedInput = "";
+    let receivedInstructions = "";
     const fakeClient = {
         interactions: {
             create: async (options) => {
                 receivedInput = options.input;
+                receivedInstructions = options.system_instruction;
                 return { output_text: "Create a realistic study timetable." };
             }
         }
@@ -183,6 +185,9 @@ test("chat returns the generated answer from the AI client", async () => {
         });
         assert.match(receivedInput, /I have three subjects/);
         assert.match(receivedInput, /How should I prepare for exams/);
+        assert.match(receivedInstructions, /Format responses with Markdown/);
+        assert.match(receivedInstructions, /complete polished, ready-to-use draft/);
+        assert.match(receivedInstructions, /never invent dates, achievements, attachments/);
     });
 });
 
