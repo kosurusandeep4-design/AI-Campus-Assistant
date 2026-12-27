@@ -162,6 +162,78 @@
       ],
       "content": "The official administration and RTI pages identify Dr. J. Sudhakar as the Principal. The administration page lists the Principal's contact numbers as 9052066699 and (+91) 891-2517111. The institute's general email listed on the official RTI page is vignaniit@yahoo.com. Please verify contact details on the official website before relying on them.",
       "url": "https://vignaniit.edu.in/administration"
+    },
+    {
+      "id": "library",
+      "title": "Library and learning resources",
+      "keywords": [
+        "facility",
+        "facilities",
+        "library",
+        "libraries",
+        "book",
+        "books",
+        "journal",
+        "journals",
+        "ebook",
+        "ebooks",
+        "e-book",
+        "e-books",
+        "digital library",
+        "resources",
+        "reading"
+      ],
+      "content": "VIIT's official institutional disclosure lists print and electronic resources and a digital repository under Library and Learning Resources. The official library page is the place to check current collections, subscriptions, access arrangements and timings; those changing details are not included in this snapshot.",
+      "url": "https://vignaniit.edu.in/library"
+    },
+    {
+      "id": "sports",
+      "title": "Sports and fitness facilities",
+      "keywords": [
+        "facility",
+        "facilities",
+        "sport",
+        "sports",
+        "game",
+        "games",
+        "gym",
+        "fitness",
+        "cricket",
+        "athletic",
+        "track",
+        "basketball",
+        "tennis",
+        "volleyball",
+        "kabaddi",
+        "badminton",
+        "chess",
+        "carrom",
+        "table tennis",
+        "physical education"
+      ],
+      "content": "VIIT's official Physical Education page lists indoor and outdoor sports facilities. These include a cricket ground and practice pitches, athletic track, basketball, tennis, badminton, volleyball, kabaddi, throwball and football facilities, plus indoor games such as chess, carroms and table tennis. Check the official page for current availability and schedules.",
+      "url": "https://vignaniit.edu.in/physical-education"
+    },
+    {
+      "id": "clubs",
+      "title": "Student clubs and activities",
+      "keywords": [
+        "club",
+        "clubs",
+        "activity",
+        "activities",
+        "student activity",
+        "student activities",
+        "cultural",
+        "literary",
+        "movie",
+        "green club",
+        "sports club",
+        "events",
+        "council"
+      ],
+      "content": "VIIT's Student Activity Council page describes five major clubs: Cultural, Literary, Sports, Movie and Green. The council plans club activities and events and publishes an activity calendar. Check the official page or Student Activity Council for current event schedules and joining details.",
+      "url": "https://vignaniit.edu.in/sac-cell"
     }
   ]
 }
