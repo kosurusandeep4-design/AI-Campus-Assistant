@@ -35,7 +35,7 @@ test("homepage serves the redesigned CampusAI workspace", async () => {
         const html = await response.text();
 
         assert.equal(response.status, 200);
-        assert.match(html, /CampusAI — Your smarter campus companion/);
+        assert.match(html, /CampusAI — Your AI workspace/);
         assert.match(html, /suggestion-grid/);
         assert.match(html, /chatForm/);
     });
