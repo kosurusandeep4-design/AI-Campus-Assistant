@@ -39,7 +39,7 @@ const remove=e.target.closest("[data-remove]");if(remove){const id=decodeURIComp
 if(e.target.id==="hubNotesReview"&&notesText.trim()){const prompts={summary:"Create a clear summary with headings, key concepts and definitions.",cards:"Create 12 concise question-and-answer revision flashcards.",questions:"Create 10 exam-style questions and explain the answers.",simple:"Explain these notes in beginner-friendly language with analogies."};send("Use only the study material below. "+prompts[$("#hubNotesTask").value]+" Say when information is missing; do not invent details.\n\n--- STUDY MATERIAL ---\n"+notesText.slice(0,maxChars))}
 });
 content.addEventListener("submit",e=>{if(e.target.id!=="hubTaskForm")return;e.preventDefault();const title=$("#hubTaskTitle").value.trim();if(!title)return;const s=read();s.tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title,due:$("#hubTaskDue").value,done:false});write(s);update();planner();announce("Study task added.")});
-content.addEventListener("change",e=>{if(e.target.matches("[data-task]")){const id=decodeURIComponent(e.target.dataset.task),s=read(),t=s.tasks.find(x=>x.id===id);if(t)t.done=e.target.checked;write(s);update();planner();return}});
+
 content.addEventListener("click",e=>{if(e.target.matches("[data-task]"))return});
 dialog.addEventListener("change",e=>{if(e.target.id==="hubNotesFile"){readNotes(e.target.files?.[0]);return}if(e.target.matches("[data-task]")){const id=decodeURIComponent(e.target.dataset.task),s=read(),t=s.tasks.find(x=>x.id===id);if(t)t.done=e.target.checked;write(s);update();planner()}});
 let notesText="",pdfPromise;
