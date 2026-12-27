@@ -4,87 +4,92 @@ const chatForm = document.getElementById("chatForm");
 const chat = document.getElementById("chat");
 const micBtn = document.getElementById("micBtn");
 const clearBtn = document.getElementById("clearBtn");
+const newChatBtn = document.getElementById("newChatBtn");
+const topNewChatBtn = document.getElementById("topNewChatBtn");
 const menuBtn = document.getElementById("menuBtn");
 const sidebar = document.getElementById("sidebar");
 const mobileOverlay = document.getElementById("mobileOverlay");
-const helpPrompt = document.getElementById("helpPrompt");
+const historyList = document.getElementById("historyList");
+const historySearch = document.getElementById("historySearch");
+const historyEmpty = document.getElementById("historyEmpty");
+const historyCount = document.getElementById("historyCount");
+const welcomeSection = document.getElementById("welcomeSection");
+const suggestionsSection = document.getElementById("suggestionsSection");
+const conversationHeading = document.getElementById("conversationHeading");
+const savedIndicator = document.getElementById("savedIndicator");
 
-const conversation = [];
-const MAX_CONTEXT_MESSAGES = 8;
+const STORAGE_KEY = "campusai.conversations.v1";
+const MAX_CONVERSATIONS = 50;
+const MAX_CONTEXT_MESSAGES = 12;
+let conversations = loadConversations();
+let activeConversationId = null;
 let isSending = false;
 let recognition = null;
 
+function loadConversations() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((item) =>
+            item && typeof item.id === "string" &&
+            typeof item.title === "string" &&
+            Array.isArray(item.messages)
+        ).slice(0, MAX_CONVERSATIONS);
+    } catch {
+        return [];
+    }
+}
+
+function saveConversations() {
+    try {
+        conversations.sort((a, b) => b.updatedAt - a.updatedAt);
+        conversations = conversations.slice(0, MAX_CONVERSATIONS);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+        savedIndicator.textContent = "Saved in this browser";
+        savedIndicator.classList.remove("save-error");
+        renderHistory();
+        return true;
+    } catch {
+        savedIndicator.textContent = "Couldn't save chat";
+        savedIndicator.classList.add("save-error");
+        return false;
+    }
+}
+
+function activeConversation() {
+    return conversations.find((item) => item.id === activeConversationId) || null;
+}
+
+function makeId() {
+    return window.crypto?.randomUUID?.() || `chat-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function createConversation() {
+    const now = Date.now();
+    const conversation = {
+        id: makeId(),
+        title: "New conversation",
+        createdAt: now,
+        updatedAt: now,
+        messages: []
+    };
+    conversations.unshift(conversation);
+    activeConversationId = conversation.id;
+    return conversation;
+}
+
+function formatTime(timestamp) {
+    if (!timestamp) return "";
+    const date = new Date(timestamp);
+    const today = new Date();
+    if (date.toDateString() === today.toDateString()) {
+        return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    return date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
 function scrollChatToBottom() {
     chat.scrollTop = chat.scrollHeight;
-}
-
-function addMessage(role, content, options = {}) {
-    const row = document.createElement("div");
-    row.className = role === "user" ? "message-row user-row" : "message-row assistant-row";
-
-    if (role !== "user") {
-        const avatar = document.createElement("div");
-        avatar.className = "message-avatar";
-        avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = "✦";
-        row.appendChild(avatar);
-    }
-
-    const bubble = document.createElement("div");
-    bubble.className = role === "user" ? "message user-message" : "message assistant-message";
-
-    if (role !== "user") {
-        const meta = document.createElement("div");
-        meta.className = "message-meta";
-        const author = document.createElement("strong");
-        author.textContent = "CampusAI";
-        const time = document.createElement("span");
-        time.textContent = options.loading ? "THINKING" : "JUST NOW";
-        meta.append(author, time);
-        bubble.appendChild(meta);
-    }
-
-    const paragraph = document.createElement("p");
-    paragraph.textContent = content;
-    if (options.loading) {
-        paragraph.className = "typing-indicator";
-        paragraph.replaceChildren();
-        for (let i = 0; i < 3; i += 1) {
-            paragraph.appendChild(document.createElement("span"));
-        }
-    }
-    bubble.appendChild(paragraph);
-    row.appendChild(bubble);
-    chat.appendChild(row);
-    scrollChatToBottom();
-    return { row, paragraph, meta: bubble.querySelector(".message-meta"), bubble };
-}
-
-function setLoading(message, loading) {
-    if (message.meta) {
-        const time = message.meta.querySelector("span");
-        if (time) time.textContent = loading ? "THINKING" : "JUST NOW";
-    }
-    message.paragraph.className = loading ? "typing-indicator" : "";
-    if (loading) {
-        message.paragraph.replaceChildren();
-        for (let i = 0; i < 3; i += 1) message.paragraph.appendChild(document.createElement("span"));
-    }
-}
-
-function speakText(text) {
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "en-IN";
-    speech.rate = 0.95;
-    speech.pitch = 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(speech);
-}
-
-function resizeInput() {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 120) + "px";
 }
 
 function closeMobileMenu() {
@@ -99,89 +104,289 @@ function openMobileMenu() {
     menuBtn.setAttribute("aria-expanded", "true");
 }
 
+function addSourceLinks(container, sources) {
+    if (!Array.isArray(sources) || !sources.length) return;
+    const sourceList = document.createElement("div");
+    sourceList.className = "message-sources";
+    const label = document.createElement("span");
+    label.textContent = "SOURCES";
+    sourceList.appendChild(label);
+
+    sources.forEach((source) => {
+        if (typeof source?.url !== "string") return;
+        let url;
+        try { url = new URL(source.url); } catch { return; }
+        if (url.protocol !== "https:" || !["vignaniit.edu.in", "files.vignaniit.edu.in"].includes(url.hostname)) return;
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = source.title || "Official VIIT source";
+        sourceList.appendChild(link);
+    });
+
+    if (sourceList.querySelector("a")) container.appendChild(sourceList);
+}
+
+function renderMessage(message) {
+    const row = document.createElement("div");
+    row.className = message.role === "user" ? "message-row user-row" : "message-row assistant-row";
+
+    if (message.role !== "user") {
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = "✳";
+        avatar.setAttribute("aria-hidden", "true");
+        row.appendChild(avatar);
+    }
+
+    const bubble = document.createElement("article");
+    bubble.className = message.role === "user" ? "message user-message" : "message assistant-message";
+
+    const meta = document.createElement("div");
+    meta.className = "message-meta";
+    const author = document.createElement("strong");
+    author.textContent = message.role === "user" ? "You" : "CampusAI";
+    const time = document.createElement("time");
+    time.textContent = formatTime(message.timestamp);
+    meta.append(author, time);
+    bubble.appendChild(meta);
+
+    const paragraph = document.createElement("p");
+    paragraph.className = "message-content";
+    paragraph.textContent = message.content;
+    bubble.appendChild(paragraph);
+
+    if (message.role === "assistant") {
+        addSourceLinks(bubble, message.sources);
+        const actions = document.createElement("div");
+        actions.className = "message-actions";
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.textContent = "Copy";
+        copyButton.setAttribute("aria-label", "Copy response");
+        copyButton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(message.content);
+                copyButton.textContent = "Copied";
+                window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1400);
+            } catch {
+                copyButton.textContent = "Copy unavailable";
+            }
+        });
+        const speakButton = document.createElement("button");
+        speakButton.type = "button";
+        speakButton.textContent = "Read aloud";
+        speakButton.addEventListener("click", () => speakText(message.content));
+        actions.append(copyButton, speakButton);
+        bubble.appendChild(actions);
+    }
+
+    row.appendChild(bubble);
+    chat.appendChild(row);
+}
+
+function renderEmptyState() {
+    const wrapper = document.createElement("div");
+    wrapper.className = "empty-chat-state";
+    const icon = document.createElement("div");
+    icon.className = "empty-chat-icon";
+    icon.textContent = "✳";
+    const heading = document.createElement("h3");
+    heading.textContent = "Hi there. What’s on your mind?";
+    const description = document.createElement("p");
+    description.textContent = "Ask a question, explore an idea or tell me what you’re working on. We can figure it out together.";
+    wrapper.append(icon, heading, description);
+    chat.appendChild(wrapper);
+}
+
+function renderChat() {
+    const current = activeConversation();
+    chat.replaceChildren();
+    if (!current || current.messages.length === 0) {
+        renderEmptyState();
+        conversationHeading.textContent = "New conversation";
+        welcomeSection.hidden = false;
+        suggestionsSection.hidden = false;
+    } else {
+        current.messages.forEach(renderMessage);
+        conversationHeading.textContent = current.title;
+        welcomeSection.hidden = true;
+        suggestionsSection.hidden = true;
+        scrollChatToBottom();
+    }
+    renderHistory();
+}
+
+function renderHistory() {
+    const query = historySearch.value.trim().toLowerCase();
+    const filtered = conversations.filter((item) => item.title.toLowerCase().includes(query));
+    historyList.replaceChildren();
+    historyCount.textContent = String(conversations.length);
+    historyEmpty.hidden = filtered.length > 0;
+    historyEmpty.textContent = conversations.length === 0 ? "Your conversations will appear here." : "No matching conversations.";
+
+    filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "history-item" + (item.id === activeConversationId ? " selected" : "");
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "history-open";
+        openButton.addEventListener("click", () => {
+            if (isSending) return;
+            activeConversationId = item.id;
+            renderChat();
+            closeMobileMenu();
+        });
+        const title = document.createElement("span");
+        title.className = "history-title";
+        title.textContent = item.title;
+        const time = document.createElement("small");
+        time.textContent = formatTime(item.updatedAt);
+        openButton.append(title, time);
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+        const rename = document.createElement("button");
+        rename.type = "button";
+        rename.textContent = "✎";
+        rename.title = "Rename conversation";
+        rename.setAttribute("aria-label", "Rename " + item.title);
+        rename.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const nextTitle = window.prompt("Rename conversation", item.title);
+            if (nextTitle && nextTitle.trim()) {
+                item.title = nextTitle.trim().slice(0, 60);
+                item.updatedAt = Date.now();
+                saveConversations();
+                renderChat();
+            }
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "Delete conversation";
+        remove.setAttribute("aria-label", "Delete " + item.title);
+        remove.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (!window.confirm("Delete this conversation? This cannot be undone.")) return;
+            conversations = conversations.filter((chatItem) => chatItem.id !== item.id);
+            if (activeConversationId === item.id) activeConversationId = null;
+            saveConversations();
+            renderChat();
+        });
+        actions.append(rename, remove);
+        row.append(openButton, actions);
+        historyList.appendChild(row);
+    });
+}
+
+function speakText(text) {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    speech.rate = 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+}
+
+function resizeInput() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+}
+
 async function sendMessage(prefilledQuestion) {
     if (isSending) return;
     const question = (typeof prefilledQuestion === "string" ? prefilledQuestion : input.value).trim();
-    if (!question) {
-        input.focus();
-        return;
-    }
+    if (!question) { input.focus(); return; }
 
     isSending = true;
     input.value = "";
     resizeInput();
     sendBtn.disabled = true;
     sendBtn.querySelector("span").textContent = "Sending";
+    let current = activeConversation() || createConversation();
+    const userMessage = { role: "user", content: question, timestamp: Date.now() };
+    current.messages.push(userMessage);
+    current.updatedAt = Date.now();
+    if (current.title === "New conversation") current.title = question.replace(/\s+/g, " ").slice(0, 46) + (question.length > 46 ? "…" : "");
+    saveConversations();
+    renderChat();
 
-    addMessage("user", question);
-    const loadingMessage = addMessage("assistant", "", { loading: true });
-    conversation.push({ role: "user", content: question });
+    const loadingRow = document.createElement("div");
+    loadingRow.className = "message-row assistant-row";
+    const loadingAvatar = document.createElement("div");
+    loadingAvatar.className = "message-avatar";
+    loadingAvatar.textContent = "✳";
+    const loadingBubble = document.createElement("div");
+    loadingBubble.className = "message assistant-message";
+    const loadingText = document.createElement("p");
+    loadingText.className = "loading-dots";
+    loadingText.textContent = "CampusAI is thinking…";
+    loadingBubble.appendChild(loadingText);
+    loadingRow.append(loadingAvatar, loadingBubble);
+    chat.appendChild(loadingRow);
+    scrollChatToBottom();
 
     try {
+        const history = current.messages.slice(0, -1).slice(-MAX_CONTEXT_MESSAGES);
         const response = await fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                question,
-                history: conversation.slice(0, -1).slice(-MAX_CONTEXT_MESSAGES)
-            })
+            body: JSON.stringify({ question, history })
         });
-
         let data;
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("The server returned an unreadable response. Please try again.");
-        }
+        try { data = await response.json(); }
+        catch { throw new Error("The server returned an unreadable response. Please try again."); }
+        if (!response.ok) throw new Error(data.error || "CampusAI couldn't answer. Please try again.");
+        if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("CampusAI returned an empty answer. Please try again.");
 
-        if (!response.ok) throw new Error(data.error || "The assistant could not answer. Please try again.");
-        if (typeof data.answer !== "string" || !data.answer.trim()) {
-            throw new Error("The assistant returned an empty answer. Please try again.");
-        }
-
-        loadingMessage.paragraph.textContent = data.answer;
-        setLoading(loadingMessage, false);
-
-        if (Array.isArray(data.sources) && data.sources.length) {
-            const sourceList = document.createElement("div");
-            sourceList.className = "message-sources";
-            const label = document.createElement("span");
-            label.textContent = "OFFICIAL SOURCES";
-            sourceList.appendChild(label);
-
-            data.sources.forEach((source) => {
-                if (typeof source?.url !== "string" || !/^https:\/\/(vignaniit\.edu\.in|files\.vignaniit\.edu\.in)\//.test(source.url)) return;
-                const link = document.createElement("a");
-                link.href = source.url;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.textContent = source.title || "VIIT official website";
-                sourceList.appendChild(link);
-            });
-
-            if (sourceList.querySelector("a")) loadingMessage.bubble.appendChild(sourceList);
-        }
-        conversation.push({ role: "assistant", content: data.answer });
-        while (conversation.length > MAX_CONTEXT_MESSAGES) conversation.shift();
-        speakText(data.answer);
+        const assistantMessage = {
+            role: "assistant",
+            content: data.answer,
+            timestamp: Date.now(),
+            source: data.source || "ai-generated",
+            sources: Array.isArray(data.sources) ? data.sources : []
+        };
+        current.messages.push(assistantMessage);
+        current.updatedAt = Date.now();
+        saveConversations();
+        loadingRow.remove();
+        renderChat();
     } catch (error) {
-        loadingMessage.paragraph.textContent = error.message || "Something went wrong. Please try again.";
-        setLoading(loadingMessage, false);
-        console.error("CampusAI chat request failed:", error);
+        loadingRow.remove();
+        const errorMessage = {
+            role: "assistant",
+            content: error.message || "Something went wrong. Please try again.",
+            timestamp: Date.now()
+        };
+        current.messages.push(errorMessage);
+        current.updatedAt = Date.now();
+        saveConversations();
+        renderChat();
     } finally {
         isSending = false;
         sendBtn.disabled = false;
         sendBtn.querySelector("span").textContent = "Send";
-        scrollChatToBottom();
         input.focus();
     }
+}
+
+function startNewChat() {
+    if (isSending) return;
+    activeConversationId = null;
+    input.value = "";
+    resizeInput();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    renderChat();
+    closeMobileMenu();
+    input.focus();
 }
 
 chatForm.addEventListener("submit", (event) => {
     event.preventDefault();
     sendMessage();
 });
-
 input.addEventListener("input", resizeInput);
 input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -197,26 +402,16 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
     });
 });
 
-helpPrompt.addEventListener("click", () => {
-    input.focus();
-    closeMobileMenu();
-});
-
-clearBtn.addEventListener("click", () => {
-    if (isSending) return;
-    conversation.length = 0;
-    chat.replaceChildren();
-    addMessage("assistant", "Hello again! 👋 What would you like to work on today?");
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    input.focus();
-});
-
-menuBtn.addEventListener("click", () => {
-    sidebar.classList.contains("open") ? closeMobileMenu() : openMobileMenu();
-});
+[newChatBtn, topNewChatBtn, clearBtn].forEach((button) => button.addEventListener("click", startNewChat));
+historySearch.addEventListener("input", renderHistory);
+menuBtn.addEventListener("click", () => sidebar.classList.contains("open") ? closeMobileMenu() : openMobileMenu());
 mobileOverlay.addEventListener("click", closeMobileMenu);
-window.addEventListener("resize", () => {
-    if (window.innerWidth > 760) closeMobileMenu();
+window.addEventListener("resize", () => { if (window.innerWidth > 820) closeMobileMenu(); });
+document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        startNewChat();
+    }
 });
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -225,39 +420,27 @@ if (SpeechRecognition) {
     recognition.lang = "en-IN";
     recognition.continuous = false;
     recognition.interimResults = false;
-
     micBtn.addEventListener("click", () => {
         try {
             recognition.start();
             micBtn.classList.add("listening");
             micBtn.setAttribute("aria-label", "Listening");
             micBtn.title = "Listening…";
-        } catch (error) {
-            console.info("Voice recognition is already active.");
-        }
+        } catch { /* Recognition may already be active. */ }
     });
-
     recognition.onresult = (event) => {
         const transcript = event.results?.[0]?.[0]?.transcript;
-        if (transcript) {
-            input.value = transcript;
-            resizeInput();
-            sendMessage();
-        }
+        if (transcript) { input.value = transcript; resizeInput(); sendMessage(); }
     };
-
     recognition.onend = () => {
         micBtn.classList.remove("listening");
         micBtn.setAttribute("aria-label", "Use voice input");
         micBtn.title = "Voice input";
     };
-
     recognition.onerror = (event) => {
         micBtn.classList.remove("listening");
-        micBtn.setAttribute("aria-label", "Use voice input");
-        micBtn.title = "Voice input";
         if (event.error !== "no-speech" && event.error !== "aborted") {
-            addMessage("assistant", "I couldn't access voice input. Please check your browser's microphone permission or type your question instead.");
+            savedIndicator.textContent = "Microphone unavailable";
         }
     };
 } else {
@@ -265,3 +448,5 @@ if (SpeechRecognition) {
     micBtn.title = "Voice input is not supported in this browser";
     micBtn.setAttribute("aria-label", "Voice input not supported");
 }
+
+renderChat();
