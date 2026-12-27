@@ -184,16 +184,29 @@ function scrollChatToBottom() {
     chat.scrollTop = chat.scrollHeight;
 }
 
-function closeMobileMenu() {
+function closeMobileMenu({ restoreFocus = false } = {}) {
     sidebar.classList.remove("open");
     mobileOverlay.classList.remove("show");
+    mobileOverlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("mobile-nav-open");
     menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "Open navigation");
+    sidebar.inert = window.matchMedia("(max-width: 820px)").matches;
+    if (restoreFocus && window.matchMedia("(max-width: 820px)").matches) {
+        menuBtn.focus({ preventScroll: true });
+    }
 }
 
 function openMobileMenu() {
+    sidebar.inert = false;
     sidebar.classList.add("open");
     mobileOverlay.classList.add("show");
+    mobileOverlay.setAttribute("aria-hidden", "false");
+    document.body.classList.add("mobile-nav-open");
     menuBtn.setAttribute("aria-expanded", "true");
+    menuBtn.setAttribute("aria-label", "Close navigation");
+    const firstFocusable = sidebar.querySelector("a[href], button:not([disabled]), input:not([disabled])");
+    firstFocusable?.focus({ preventScroll: true });
 }
 
 function addSourceLinks(container, sources) {
@@ -464,7 +477,7 @@ function renderHistory() {
             if (isSending) return;
             activeConversationId = item.id;
             renderChat();
-            closeMobileMenu();
+            closeMobileMenu({ restoreFocus: true });
         });
         const title = document.createElement("span");
         title.className = "history-title";
@@ -1122,10 +1135,44 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 
 [newChatBtn, topNewChatBtn, clearBtn].forEach((button) => button.addEventListener("click", startNewChat));
 historySearch.addEventListener("input", renderHistory);
-menuBtn.addEventListener("click", () => sidebar.classList.contains("open") ? closeMobileMenu() : openMobileMenu());
-mobileOverlay.addEventListener("click", closeMobileMenu);
-window.addEventListener("resize", () => { if (window.innerWidth > 820) closeMobileMenu(); });
+// Keep the off-canvas navigation out of the mobile tab order while closed.
+if (window.matchMedia("(max-width: 820px)").matches) sidebar.inert = true;
+
+menuBtn.addEventListener("click", () => sidebar.classList.contains("open")
+    ? closeMobileMenu({ restoreFocus: true })
+    : openMobileMenu());
+mobileOverlay.addEventListener("click", () => closeMobileMenu({ restoreFocus: true }));
+window.addEventListener("resize", () => {
+    if (window.matchMedia("(max-width: 820px)").matches) {
+        sidebar.inert = !sidebar.classList.contains("open");
+    } else {
+        closeMobileMenu();
+        sidebar.inert = false;
+    }
+});
 document.addEventListener("keydown", (event) => {
+    const mobileNavOpen = sidebar.classList.contains("open") && window.matchMedia("(max-width: 820px)").matches;
+    if (mobileNavOpen && event.key === "Escape") {
+        event.preventDefault();
+        closeMobileMenu({ restoreFocus: true });
+        return;
+    }
+    if (mobileNavOpen && event.key === "Tab") {
+        const focusable = [...sidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter((element) => !element.closest("[hidden]") && element.getClientRects().length > 0);
+        if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+        return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         startNewChat();
