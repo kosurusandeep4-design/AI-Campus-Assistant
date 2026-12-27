@@ -177,15 +177,15 @@ function sanitizeWebCitations(answer, results) {
 
     // Keep model-generated citations only when the exact URL came from search.
     const linkedAnswer = String(answer || "").replace(
-        /\\[([^\\]]+)\\]\\(([^)\\s]+)(?:\\s+["'][^"']*["'])?\\)/g,
+        /\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
         (match, label, target) => isAllowed(target) ? match : label
     );
 
     // Also remove unsupported bare URLs; the UI separately displays verified source cards.
-    return linkedAnswer.replace(/https?:\\/\\/[^\\s<>()]+/gi, (candidate) => {
+    return linkedAnswer.replace(/https?:\/\/[^\s<>()]+/gi, (candidate) => {
         const trimmed = candidate.replace(/[.,!?;:]+$/, "");
         return isAllowed(trimmed) ? candidate : "";
-    }).replace(/[ \\t]{2,}/g, " ").trim();
+    }).replace(/[ \t]{2,}/g, " ").trim();
 }
 
 function buildWebContext(results) {
