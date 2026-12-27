@@ -3,127 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1530">
-    <meta name="description" content="Your AI-powered campus companion for college questions, study support and student life.">
-    <title>CampusAI — Your campus, made simpler</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#f7f8fc">
+    <meta name="description" content="CampusAI is your friendly AI assistant for learning, creating, planning and everyday questions.">
+    <title>CampusAI — Your AI workspace</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
+    <script src="/script.js" defer></script>
 </head>
-<body>
+<body class="auth-required">
+    <section class="welcome-3d" id="welcome3d" aria-labelledby="welcome3dTitle">
+        <div class="welcome-grid" aria-hidden="true"></div>
+        <div class="welcome-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="welcome-top"><a class="welcome-brand" href="/" aria-label="CampusAI home"><span>✳</span> CampusAI</a><span class="welcome-status"><i></i> YOUR AI CAMPUS COMPANION</span></div>
+        <div class="welcome-main">
+            <div class="welcome-copy">
+                <div class="welcome-kicker"><span></span> A SMARTER WAY TO CAMPUS LIFE</div>
+                <h1 id="welcome3dTitle">Your campus.<br><em>One intelligent</em><br>space.</h1>
+                <p>Learn with confidence, find clarity and turn your next big idea into action — all with CampusAI.</p>
+                <button class="welcome-enter" id="enterCampusAI" type="button">Explore CampusAI <span aria-hidden="true">↗</span></button>
+                <div class="welcome-trust"><span>✦</span> Your ideas, your pace, your AI workspace</div>
+            </div>
+            <div class="welcome-visual" aria-hidden="true">
+                <div class="orb-orbit orbit-one"></div><div class="orb-orbit orbit-two"></div><div class="orb-orbit orbit-three"></div>
+                <div class="orb-halo"></div><div class="orb-core"><div class="orb-inner"><span>✳</span></div></div>
+                <div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
+                <div class="orb-caption caption-top"><span>✦</span> THINK BIGGER</div>
+                <div class="orb-caption caption-bottom">POWERED BY INTELLIGENCE <span>✦</span></div>
+                <div class="orb-particle particle-one"></div><div class="orb-particle particle-two"></div><div class="orb-particle particle-three"></div><div class="orb-particle particle-four"></div>
+            </div>
+        </div>
+        <div class="welcome-bottom"><span>BUILT FOR CURIOUS MINDS</span><span>LEARN · CREATE · DISCOVER</span><span>© 2026 CAMPUSAI</span></div>
+    </section>
+    <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+        <div class="auth-glow auth-glow-one"></div><div class="auth-glow auth-glow-two"></div>
+        <div class="auth-card">
+            <a class="auth-brand" href="/" aria-label="CampusAI"><span class="brand-mark">✳</span><span>CampusAI</span></a>
+            <div class="auth-eyebrow">YOUR PERSONAL AI WORKSPACE</div>
+            <h1 id="authTitle">A clearer way to<br><span>think, learn and create.</span></h1>
+            <p class="auth-intro">Sign in to keep your conversations safe and available across your devices.</p>
+            <form id="authForm" class="auth-form">
+                <label id="authEmailLabel" for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+                <button class="auth-submit" id="authSubmit" type="submit">Sign in <span>→</span></button>
+            </form>
+            <div class="auth-links"><button id="authModeToggle" type="button">Create an account</button><button id="forgotPasswordBtn" type="button">Forgot password?</button></div>
+            <button class="google-submit" id="googleSignInBtn" type="button"><span class="google-mark" aria-hidden="true">G</span> Continue with Google</button>
+            <div class="auth-divider"><span>or continue without an account</span></div>
+            <button class="guest-submit" id="guestSignInBtn" type="button"><span>◉</span> Continue as guest</button>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite">Guest chats stay linked to this browser session. Create an account to keep them.</p>
+            <div class="auth-footnote">Secure sign-in powered by Supabase · Free to get started</div>
+        </div>
+        <div class="auth-visual" aria-label="CampusAI intelligent workspace">
+            <div class="auth-visual-grid" aria-hidden="true"></div>
+            <div class="auth-visual-kicker"><span></span> YOUR IDEAS, IN ORBIT</div>
+            <div class="auth-orb-stage" aria-hidden="true">
+                <div class="auth-orb-glow"></div>
+                <div class="auth-orb-track auth-track-one"></div><div class="auth-orb-track auth-track-two"></div><div class="auth-orb-track auth-track-three"></div>
+                <div class="auth-orb"><div class="auth-orb-glass"><span>✳</span></div></div>
+                <i class="auth-orb-dot auth-dot-one"></i><i class="auth-orb-dot auth-dot-two"></i><i class="auth-orb-dot auth-dot-three"></i>
+                <div class="auth-orb-chip auth-chip-one"><b>✦</b> Learn something new</div>
+                <div class="auth-orb-chip auth-chip-two"><b>⌘</b> Turn ideas into action</div>
+            </div>
+            <div class="auth-visual-copy">
+                <div class="auth-visual-eyebrow">A SPACE BUILT AROUND YOU</div>
+                <h2>Think bigger.<br><span>Go further.</span></h2>
+                <p>Your personal AI workspace for learning, creating and making progress — all in one place.</p>
+                <div class="auth-feature-pills"><i>Private chat history</i><i>Ideas that move with you</i><i>Free to get started</i></div>
+            </div>
+            <div class="auth-visual-footer"><span>LEARN · CREATE · DISCOVER</span><span>© 2026 CAMPUSAI</span></div>
+        </div>
+    </section>
     <div class="app-shell">
-        <aside class="sidebar" id="sidebar">
-            <a class="brand" href="#" aria-label="CampusAI home">
-                <span class="brand-mark">C</span>
-                <span class="brand-name">Campus<span>AI</span></span>
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <a class="brand" href="/" aria-label="CampusAI home">
+                <span class="brand-mark">✳</span>
+                <span class="brand-name">CampusAI</span>
             </a>
 
-            <div class="sidebar-label">WORKSPACE</div>
-            <button class="nav-item active" type="button">
-                <span class="nav-icon">⌂</span><span>AI Assistant</span><span class="nav-indicator"></span>
-            </button>
-            <div class="sidebar-label quick-label">QUICK ACCESS</div>
-            <button class="nav-item prompt-link" type="button" data-prompt="Help me create a study plan for my upcoming exams.">
-                <span class="nav-icon">▤</span><span>Study planner</span>
-            </button>
-            <button class="nav-item prompt-link" type="button" data-prompt="Give me some effective exam preparation tips.">
-                <span class="nav-icon">✦</span><span>Exam preparation</span>
-            </button>
-            <button class="nav-item prompt-link" type="button" data-prompt="How can I improve my focus and productivity as a student?">
-                <span class="nav-icon">◷</span><span>Student productivity</span>
+            <button class="new-chat-button sidebar-new-chat" id="newChatBtn" type="button">
+                <span aria-hidden="true">＋</span> New chat
+                <kbd>Ctrl K</kbd>
             </button>
 
+            <label class="search-wrap" for="historySearch">
+                <span aria-hidden="true">⌕</span>
+                <input id="historySearch" type="search" placeholder="Search conversations" autocomplete="off">
+            </label>
+
+            <div class="sidebar-section">
+                <div class="sidebar-heading">WORKSPACE</div>
+                <button class="nav-item active" type="button" aria-current="page">
+                    <span class="nav-icon">✳</span><span>AI assistant</span>
+                </button>
+            </div>
+
+            <div class="history-section">
+                <div class="history-heading"><span>RECENT CHATS</span><span id="historyCount">0</span></div>
+                <div class="history-tools"><button id="exportBackupBtn" type="button">↓ Export backup</button><button id="importBackupBtn" type="button">↑ Import backup</button><input id="backupFileInput" class="sr-only" type="file" accept=".json,application/json"></div>
+                <div class="history-list" id="historyList" aria-label="Saved conversations"></div>
+                <p class="history-empty" id="historyEmpty">Your conversations will appear here.</p>
+            </div>
+
             <div class="sidebar-bottom">
-                <div class="sidebar-help">
-                    <div class="help-icon">✳</div>
-                    <strong>Need a hand?</strong>
-                    <p>Ask CampusAI anything about learning or college life.</p>
-                    <button type="button" id="helpPrompt">Ask a question <span>↗</span></button>
+                <div class="privacy-card">
+                    <span class="privacy-icon">◈</span>
+                    <div><strong>Your private workspace</strong><p>Chats sync to your account.</p></div>
                 </div>
-                <div class="profile-row">
-                    <div class="avatar">S</div>
-                    <div><strong>Student</strong><span>Campus workspace</span></div>
-                    <span class="profile-more">•••</span>
+                <div class="profile-row" id="profileRow">
+                    <div class="profile-avatar" id="profileAvatar">G</div>
+                    <div class="profile-copy"><strong id="profileName">Guest workspace</strong><span id="profileEmail">Personal AI space</span></div>
+                    <button class="profile-upgrade" id="upgradeAccountBtn" type="button" hidden>Save account</button><button class="profile-signout" id="signOutBtn" type="button">Sign out</button>
                 </div>
             </div>
         </aside>
 
+        <div class="mobile-backdrop" id="mobileOverlay"></div>
+
         <main class="main-content">
             <header class="topbar">
-                <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation">☰</button>
-                <div class="breadcrumb">Workspace <span>/</span> <strong>AI Assistant</strong></div>
+                <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>AI assistant</strong></div>
                 <div class="topbar-right">
-                    <span class="online-dot"></span><span class="online-label">AI assistant ready</span>
-                    <div class="top-avatar">S</div>
+                    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
+                    <span class="status-pill"><i></i> AI ready</span>
+                    <button class="top-new-chat" id="topNewChatBtn" type="button">＋ New chat</button>
                 </div>
             </header>
 
-            <section class="content-wrap">
-                <div class="welcome-row">
-                    <div>
-                        <div class="eyebrow"><span class="sparkle">✦</span> YOUR SMART CAMPUS COMPANION</div>
-                        <h1>Good day. What can I <span>help you with?</span></h1>
-                        <p class="welcome-copy">Your space to learn, explore and make campus life a little easier.</p>
+            <div class="page-content">
+                <section class="welcome-section" id="welcomeSection">
+                    <div class="welcome-copy">
+                        <div class="eyebrow"><span>✳</span> YOUR SPACE TO THINK BIGGER</div>
+                        <h1>What can we <em>work on</em> today?</h1>
+                        <p>Ask anything. Learn something new, solve a problem or turn an idea into action.</p>
                     </div>
-                    <div class="welcome-art" aria-hidden="true">
-                        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-                        <div class="art-core">✦</div><span class="art-star star-one">✧</span><span class="art-star star-two">✦</span>
-                    </div>
-                </div>
+                    <div class="welcome-orbit" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="orbit-core">✳</span><span class="orbit-dot"></span></div>
+                </section>
 
-                <div class="suggestion-heading"><span>EXPLORE WHAT YOU CAN DO</span><span class="suggestion-hint">Choose a prompt to get started</span></div>
-                <div class="suggestion-grid">
-                    <button class="suggestion-card" type="button" data-prompt="Explain a difficult subject in simple terms and give me an example.">
-                        <span class="suggestion-icon purple">▧</span><strong>Understand a subject</strong><span>Break down complex topics into simple explanations.</span><b>↗</b>
-                    </button>
-                    <button class="suggestion-card" type="button" data-prompt="Help me prepare a realistic study schedule for my exams.">
-                        <span class="suggestion-icon blue">◷</span><strong>Plan my studies</strong><span>Build a focused study routine that works for me.</span><b>↗</b>
-                    </button>
-                    <button class="suggestion-card" type="button" data-prompt="Give me practical tips to prepare for college exams.">
-                        <span class="suggestion-icon amber">✧</span><strong>Prepare for exams</strong><span>Get revision strategies and practice ideas.</span><b>↗</b>
-                    </button>
-                    <button class="suggestion-card" type="button" data-prompt="Suggest ways to build useful skills and prepare for my career.">
-                        <span class="suggestion-icon green">⌁</span><strong>Build my future</strong><span>Explore skills, projects and career preparation.</span><b>↗</b>
-                    </button>
-                </div>
-
-                <section class="chat-panel" aria-label="AI assistant conversation">
-                    <div class="chat-panel-head">
-                        <div class="assistant-identity">
-                            <div class="assistant-avatar">✦</div>
-                            <div><strong>CampusAI Assistant</strong><span><i></i> Online · Ready to help</span></div>
-                        </div>
-                        <button class="clear-button" id="clearBtn" type="button" title="Clear conversation">↻ <span>New chat</span></button>
+                <section class="suggestions-section" id="suggestionsSection" aria-labelledby="suggestionsTitle">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">A FEW PLACES TO START</span><h2 id="suggestionsTitle">Explore what CampusAI can do</h2></div>
                     </div>
-                    <div id="chat" class="chat-messages" aria-live="polite">
-                        <div class="message-row bot-row">
-                            <div class="message-avatar">✦</div>
-                            <div class="message bot-message">
-                                <div class="message-author">CampusAI <span>JUST NOW</span></div>
-                                <p>Hello! 👋 I'm your AI campus companion. Ask me about your studies, exam preparation, productivity or student life. What would you like to explore today?</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="composer-wrap">
-                        <div class="composer">
-                            <textarea id="userInput" rows="1" maxlength="2000" placeholder="Ask anything about your campus or studies..." aria-label="Your question"></textarea>
-                            <div class="composer-actions">
-                                <span class="input-note">AI can make mistakes. Verify important information.</span>
-                                <div class="action-buttons">
-                                    <button class="icon-button mic-button" id="micBtn" type="button" aria-label="Use voice input" title="Voice input">♩</button>
-                                    <button class="send-button" id="sendBtn" type="button" aria-label="Send message"><span>Send</span><b>↑</b></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mobile-disclaimer">Powered by AI · Made for students</div>
+                    <div class="suggestion-grid">
+                        <button class="suggestion-card" type="button" data-prompt="Explain a difficult topic in simple terms and give me a practical example.">
+                            <span class="suggestion-icon violet">⌘</span><strong>Learn anything</strong><span>Understand ideas, subjects and new skills.</span><b>↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Help me write a clear, professional email. Ask me for any details you need.">
+                            <span class="suggestion-icon blue">✎</span><strong>Write & create</strong><span>Draft messages, improve writing and brainstorm.</span><b>↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Help me solve a programming problem. Explain the reasoning step by step.">
+                            <span class="suggestion-icon green">{ }</span><strong>Build & code</strong><span>Debug, plan projects and understand technology.</span><b>↗</b>
+                        </button>
+                        <button class="suggestion-card" type="button" data-prompt="Help me organize my goals into a realistic plan with clear next steps.">
+                            <span class="suggestion-icon amber">◷</span><strong>Plan my day</strong><span>Organize goals, decisions and everyday tasks.</span><b>↗</b>
+                        </button>
                     </div>
                 </section>
-                <footer class="page-footer"><span>© 2026 CampusAI</span><span>Built to make student life simpler <b>✦</b></span></footer>
-            </section>
+
+                <section class="chat-panel" aria-label="AI assistant conversation">
+                    <div class="chat-header">
+                        <div class="assistant-identity">
+                            <div class="assistant-mark">✳</div>
+                            <div><strong id="conversationHeading">New conversation</strong><span><i></i> CampusAI assistant</span></div>
+                        </div>
+                        <div class="chat-header-actions">
+                            <span class="saved-indicator" id="savedIndicator">Synced to cloud</span>
+                            <button class="share-chat-button" id="shareChatBtn" type="button" title="Create a shareable link">↗ Share</button>
+                            <button class="icon-button" id="clearBtn" type="button" aria-label="Start a new chat" title="New chat">＋</button>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chat" aria-live="polite" aria-relevant="additions text"></div>
+
+                    <form class="composer-area" id="chatForm">
+                        <label class="sr-only" for="userInput">Message CampusAI</label>
+                        <div class="attachment-tray" id="attachmentTray" hidden></div>
+                        <textarea id="userInput" rows="1" maxlength="2000" placeholder="Message CampusAI… Ask anything." autocomplete="off"></textarea>
+                        <div class="composer-footer">
+                            <div class="composer-tools">
+                                <label class="attach-button" for="fileInput" title="Attach text or code files">＋ <span>Attach</span></label>
+                                <input class="sr-only" id="fileInput" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.log" multiple>
+                                <label class="auto-read-control web-search-control" title="Use live web results and citations for this question">
+                                    <input id="webSearchToggle" type="checkbox">
+                                    <span>Search web</span>
+                                </label>
+                                <label class="auto-read-control" title="Automatically speak new answers">
+                                    <input id="autoReadToggle" type="checkbox">
+                                    <span>Auto-read</span>
+                                </label>
+                            </div>
+                            <div class="composer-actions">
+                                <span class="privacy-note">AI can make mistakes. Check important details.</span>
+                                <button class="voice-button" id="micBtn" type="button" aria-label="Use voice input" title="Voice input">♩</button>
+                                <button class="send-button" id="sendBtn" type="submit"><span>Send</span><b aria-hidden="true">↑</b></button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mobile-footnote">Chats sync securely to your account.</div>
+                </section>
+
+                <footer class="page-footer"><span>© 2026 CampusAI</span><span>Helpful by design <b>✳</b></span></footer>
+            </div>
         </main>
     </div>
-    <div class="mobile-overlay" id="mobileOverlay"></div>
-    <script src="script.js"></script>
 </body>
 </html>
