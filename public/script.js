@@ -1,8 +1,8 @@
 const { createClient } = window.supabase;
 
-const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabase.co";
+const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabaseClient.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 let supabaseSession = null;
 let cloudSyncQueue = Promise.resolve();
 let sharedView = false;
@@ -541,7 +541,7 @@ async function syncCloudConversations() {
     const snapshot = conversations.slice(0, MAX_CONVERSATIONS);
     cloudSyncQueue = cloudSyncQueue.then(async () => {
         for (const conversation of snapshot) {
-            const { error: conversationError } = await supabase.from("conversations").upsert({
+            const { error: conversationError } = await supabaseClient.from("conversations").upsert({
                 id: conversation.id, user_id: userId, title: conversation.title,
                 created_at: new Date(conversation.createdAt || Date.now()).toISOString(),
                 updated_at: new Date(conversation.updatedAt || Date.now()).toISOString()
@@ -554,7 +554,7 @@ async function syncCloudConversations() {
                 created_at: new Date(message.timestamp || Date.now()).toISOString()
             }));
             if (rows.length) {
-                const { error: messageError } = await supabase.from("messages").upsert(rows, { onConflict: "id" });
+                const { error: messageError } = await supabaseClient.from("messages").upsert(rows, { onConflict: "id" });
                 if (messageError) throw messageError;
             }
         }
@@ -569,18 +569,18 @@ async function syncCloudConversations() {
 }
 async function deleteCloudConversation(conversationId) {
     if (!supabaseSession?.user?.id) return;
-    const { error } = await supabase.from("conversations").delete().eq("id", conversationId).eq("user_id", supabaseSession.user.id);
+    const { error } = await supabaseClient.from("conversations").delete().eq("id", conversationId).eq("user_id", supabaseSession.user.id);
     if (error) console.warn("Cloud delete failed:", error.message);
 }
 async function loadCloudConversations() {
     if (!supabaseSession?.user?.id) return;
     savedIndicator.textContent = "Loading cloud history…";
-    const { data: rows, error } = await supabase.from("conversations").select("id,title,created_at,updated_at").order("updated_at", { ascending: false }).limit(MAX_CONVERSATIONS);
+    const { data: rows, error } = await supabaseClient.from("conversations").select("id,title,created_at,updated_at").order("updated_at", { ascending: false }).limit(MAX_CONVERSATIONS);
     if (error) throw error;
     const ids = (rows || []).map((row) => row.id);
     let messages = [];
     if (ids.length) {
-        const result = await supabase.from("messages").select("id,conversation_id,role,content,sources,created_at").in("conversation_id", ids).order("created_at", { ascending: true });
+        const result = await supabaseClient.from("messages").select("id,conversation_id,role,content,sources,created_at").in("conversation_id", ids).order("created_at", { ascending: true });
         if (result.error) throw result.error;
         messages = result.data || [];
     }
@@ -603,7 +603,7 @@ async function loadCloudConversations() {
     savedIndicator.textContent = "Synced to your account";
 }
 async function openSharedConversation(token) {
-    const { data, error } = await supabase.from("shared_conversations").select("snapshot,expires_at,revoked_at").eq("share_token", token).maybeSingle();
+    const { data, error } = await supabaseClient.from("shared_conversations").select("snapshot,expires_at,revoked_at").eq("share_token", token).maybeSingle();
     if (error || !data || data.revoked_at || (data.expires_at && Date.parse(data.expires_at) <= Date.now())) {
         showAuthScreen(false);
         chat.replaceChildren();
@@ -637,7 +637,7 @@ async function initializeAuth() {
         catch { showAuthScreen(false); }
         return;
     }
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
     if (error) console.warn("Session restore failed:", error.message);
     if (!data.session) {
         showAuthScreen(true);
@@ -662,23 +662,23 @@ authForm.addEventListener("submit", async (event) => {
     authSubmit.disabled = true;
     try {
         if (authMode === "recovery") {
-            const { error } = await supabase.auth.updateUser({ password });
+            const { error } = await supabaseClient.auth.updateUser({ password });
             if (error) throw error;
             showAuthScreen(false);
             showAuthMessage("Your password has been updated.", "success");
             return;
         }
         if (supabaseSession?.user?.is_anonymous && authMode === "signUp") {
-            const { data, error } = await supabase.auth.updateUser({ email, password });
+            const { data, error } = await supabaseClient.auth.updateUser({ email, password });
             if (error) throw error;
-            supabaseSession = (await supabase.auth.getSession()).data.session;
+            supabaseSession = (await supabaseClient.auth.getSession()).data.session;
             setProfile(supabaseSession);
             showAuthMessage("Your guest account is being upgraded. Check your email to confirm the address if prompted.", "success");
             return;
         }
         const result = authMode === "signUp"
-            ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } })
-            : await supabase.auth.signInWithPassword({ email, password });
+            ? await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } })
+            : await supabaseClient.auth.signInWithPassword({ email, password });
         if (result.error) throw result.error;
         if (!result.data.session) {
             showAuthMessage("Check your inbox to confirm your email, then sign in.", "success");
@@ -700,7 +700,7 @@ guestSignInBtn.addEventListener("click", async () => {
     guestSignInBtn.disabled = true;
     showAuthMessage("Creating your guest workspace…");
     try {
-        const { data, error } = await supabase.auth.signInAnonymously();
+        const { data, error } = await supabaseClient.auth.signInAnonymously();
         if (error) throw error;
         supabaseSession = data.session;
         activateAccountStorage(supabaseSession.user.id);
@@ -718,7 +718,7 @@ guestSignInBtn.addEventListener("click", async () => {
 forgotPasswordBtn.addEventListener("click", async () => {
     const email = authEmail.value.trim();
     if (!email) return showAuthMessage("Enter your email address first.", "error");
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
     showAuthMessage(error ? error.message : "Password reset instructions have been sent if the account exists.", error ? "error" : "success");
 });
 upgradeAccountBtn.addEventListener("click", () => {
@@ -728,7 +728,7 @@ upgradeAccountBtn.addEventListener("click", () => {
 });
 signOutBtn.addEventListener("click", async () => {
     if (supabaseSession?.user?.is_anonymous && !window.confirm("Guest accounts cannot be recovered after sign out or clearing browser data. Sign out anyway?")) return;
-    await supabase.auth.signOut();
+    await supabaseClient.auth.signOut();
     supabaseSession = null;
     showAuthScreen(true);
     setAuthMode("signIn");
@@ -752,7 +752,7 @@ shareChatBtn.addEventListener("click", async () => {
                 ...(message.role === "assistant" && Array.isArray(message.sources) ? { sources: message.sources } : {})
             }))
         };
-        const { data, error } = await supabase.from("shared_conversations").insert({
+        const { data, error } = await supabaseClient.from("shared_conversations").insert({
             conversation_id: current.id, owner_id: supabaseSession.user.id, snapshot
         }).select("share_token").single();
         if (error) throw error;
@@ -766,7 +766,7 @@ shareChatBtn.addEventListener("click", async () => {
         shareChatBtn.disabled = false;
     }
 });
-supabase.auth.onAuthStateChange((event, session) => {
+supabaseClient.auth.onAuthStateChange((event, session) => {
     supabaseSession = session;
     if (event === "PASSWORD_RECOVERY") {
         showAuthScreen(true);
