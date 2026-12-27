@@ -14,3 +14,8 @@ bootstrap until those baseline migrations have been reconstructed and added.
 New schema or permission changes must be added here, applied through the
 Supabase migration workflow, and verified against the live project. Avoid
 making undocumented dashboard-only changes.
+
+The default-privilege hardening currently applies to objects created by the
+`postgres` migration role. Supabase-managed objects created by other roles
+retain their platform-managed defaults; review the creator role and grants
+when adding tables or functions through a different workflow.
