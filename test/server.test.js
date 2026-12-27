@@ -40,6 +40,21 @@ test("health endpoint returns a healthy JSON response", async () => {
     });
 });
 
+test("security headers enable HSTS only for HTTPS requests", async () => {
+    await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
+        const httpResponse = await fetch(`${baseUrl}/health`);
+        assert.equal(httpResponse.headers.get("strict-transport-security"), null);
+
+        const httpsResponse = await fetch(`${baseUrl}/health`, {
+            headers: { "X-Forwarded-Proto": "https" }
+        });
+        assert.equal(
+            httpsResponse.headers.get("strict-transport-security"),
+            "max-age=31536000"
+        );
+    });
+});
+
 test("homepage serves the redesigned CampusAI workspace", async () => {
     await withServer(createTestApp({ aiClient: null }), async (baseUrl) => {
         const response = await fetch(baseUrl);
