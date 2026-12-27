@@ -1,3 +1,12 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
+
+const SUPABASE_URL = "https://nrchzmaolpgghuivpuul.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9pJnPJBxo4fNvQMMRd5UJQ_qj-hEyOf";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+let supabaseSession = null;
+let cloudSyncQueue = Promise.resolve();
+let sharedView = false;
+
 const input = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
 const chatForm = document.getElementById("chatForm");
@@ -17,6 +26,18 @@ const exportBackupBtn = document.getElementById("exportBackupBtn");
 const importBackupBtn = document.getElementById("importBackupBtn");
 const backupFileInput = document.getElementById("backupFileInput");
 const themeToggle = document.getElementById("themeToggle");
+const authScreen = document.getElementById("authScreen");
+const authForm = document.getElementById("authForm");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const authModeToggle = document.getElementById("authModeToggle");
+const guestSignInBtn = document.getElementById("guestSignInBtn");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+const authMessage = document.getElementById("authMessage");
+const shareChatBtn = document.getElementById("shareChatBtn");
+const signOutBtn = document.getElementById("signOutBtn");
+let authMode = "signIn";
 const THEME_KEY = "campusai.theme.v1";
 const welcomeSection = document.getElementById("welcomeSection");
 const suggestionsSection = document.getElementById("suggestionsSection");
@@ -446,7 +467,7 @@ function renderHistory() {
         remove.addEventListener("click", (event) => {
             event.stopPropagation();
             if (!window.confirm("Delete this conversation? This cannot be undone.")) return;
-            conversations = conversations.filter((chatItem) => chatItem.id !== item.id);
+            conversations = conversations.filter((chatItem) => chatItem.id !== item.id);\n            deleteCloudConversation(item.id);
             if (activeConversationId === item.id) activeConversationId = null;
             saveConversations();
             renderChat();
@@ -460,7 +481,257 @@ function renderHistory() {
 let activeSpeechButton = null;
 let speechRunId = 0;
 
-function cleanTextForSpeech(value) {
+
+function showAuthMessage(message, kind = "") {
+    authMessage.textContent = message;
+    authMessage.className = "auth-message" + (kind ? " " + kind : "");
+}
+function showAuthScreen(show) {
+    document.body.classList.toggle("auth-required", show);
+    authScreen.hidden = !show;
+}
+function setAuthMode(mode) {
+    authMode = mode;
+    const signingUp = mode === "signUp";
+    document.getElementById("authTitle").innerHTML = signingUp ? 'Create your <span>CampusAI account.</span>' : 'A clearer way to<br><span>think, learn and create.</span>';
+    authSubmit.innerHTML = signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
+    authModeToggle.textContent = signingUp ? "Already have an account? Sign in" : "Create an account";
+    forgotPasswordBtn.hidden = signingUp;
+    authPassword.autocomplete = signingUp ? "new-password" : "current-password";
+    showAuthMessage("Your conversations sync securely when you sign in.");
+}
+function setProfile(session) {
+    const user = session?.user;
+    const isGuest = user?.is_anonymous === true;
+    document.getElementById("profileName").textContent = isGuest ? "Guest workspace" : (user?.email || "CampusAI account");
+    document.getElementById("profileEmail").textContent = isGuest ? "Guest · this device/session" : "Cloud-synced account";
+    document.getElementById("profileAvatar").textContent = isGuest ? "G" : (user?.email?.[0] || "U").toUpperCase();
+    signOutBtn.textContent = "Sign out";
+    signOutBtn.title = isGuest ? "Guest chats may become inaccessible after sign out" : "Sign out of CampusAI";
+}
+async function syncCloudConversations() {
+    if (!supabaseSession?.user?.id || sharedView) return;
+    const userId = supabaseSession.user.id;
+    const snapshot = conversations.slice(0, MAX_CONVERSATIONS);
+    cloudSyncQueue = cloudSyncQueue.then(async () => {
+        for (const conversation of snapshot) {
+            const { error: conversationError } = await supabase.from("conversations").upsert({
+                id: conversation.id, user_id: userId, title: conversation.title,
+                created_at: new Date(conversation.createdAt || Date.now()).toISOString(),
+                updated_at: new Date(conversation.updatedAt || Date.now()).toISOString()
+            }, { onConflict: "id" });
+            if (conversationError) throw conversationError;
+            const rows = (conversation.messages || []).map((message) => ({
+                id: message.id || makeId(), conversation_id: conversation.id, user_id: userId,
+                role: message.role, content: String(message.content || ""),
+                sources: Array.isArray(message.sources) ? message.sources : [],
+                created_at: new Date(message.timestamp || Date.now()).toISOString()
+            }));
+            if (rows.length) {
+                const { error: messageError } = await supabase.from("messages").upsert(rows, { onConflict: "id" });
+                if (messageError) throw messageError;
+            }
+        }
+        savedIndicator.textContent = "Synced to your account";
+        savedIndicator.classList.remove("save-error");
+    }).catch((error) => {
+        console.error("Cloud sync failed:", error?.message || error);
+        savedIndicator.textContent = "Cloud sync needs attention";
+        savedIndicator.classList.add("save-error");
+    });
+    return cloudSyncQueue;
+}
+async function deleteCloudConversation(conversationId) {
+    if (!supabaseSession?.user?.id) return;
+    const { error } = await supabase.from("conversations").delete().eq("id", conversationId).eq("user_id", supabaseSession.user.id);
+    if (error) console.warn("Cloud delete failed:", error.message);
+}
+async function loadCloudConversations() {
+    if (!supabaseSession?.user?.id) return;
+    savedIndicator.textContent = "Loading cloud history…";
+    const { data: rows, error } = await supabase.from("conversations").select("id,title,created_at,updated_at").order("updated_at", { ascending: false }).limit(MAX_CONVERSATIONS);
+    if (error) throw error;
+    const ids = (rows || []).map((row) => row.id);
+    let messages = [];
+    if (ids.length) {
+        const result = await supabase.from("messages").select("id,conversation_id,role,content,sources,created_at").in("conversation_id", ids).order("created_at", { ascending: true });
+        if (result.error) throw result.error;
+        messages = result.data || [];
+    }
+    const cloud = (rows || []).map((row) => ({
+        id: row.id, title: row.title, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at),
+        messages: messages.filter((message) => message.conversation_id === row.id).map((message) => ({
+            id: message.id, role: message.role, content: message.content,
+            timestamp: Date.parse(message.created_at), sources: message.sources || []
+        }))
+    }));
+    const merged = new Map(cloud.map((item) => [item.id, item]));
+    for (const local of conversations) {
+        const remote = merged.get(local.id);
+        if (!remote || (local.updatedAt || 0) > (remote.updatedAt || 0)) merged.set(local.id, local);
+    }
+    conversations = [...merged.values()].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, MAX_CONVERSATIONS);
+    if (conversations.length) activeConversationId = conversations[0].id;
+    saveConversations();
+    renderChat();
+    savedIndicator.textContent = "Synced to your account";
+}
+async function openSharedConversation(token) {
+    const { data, error } = await supabase.from("shared_conversations").select("snapshot,expires_at,revoked_at").eq("share_token", token).maybeSingle();
+    if (error || !data || data.revoked_at || (data.expires_at && Date.parse(data.expires_at) <= Date.now())) {
+        showAuthScreen(false);
+        chat.replaceChildren();
+        const message = document.createElement("div");
+        message.className = "empty-chat-state";
+        message.textContent = "This shared conversation is unavailable or its link has expired.";
+        chat.appendChild(message);
+        document.querySelector(".composer-area").hidden = true;
+        return;
+    }
+    sharedView = true;
+    const snapshot = data.snapshot;
+    if (!snapshot || !Array.isArray(snapshot.messages)) throw new Error("This shared conversation is invalid.");
+    conversations = [{ ...snapshot, id: "shared-" + token }];
+    activeConversationId = conversations[0].id;
+    showAuthScreen(false);
+    renderChat();
+    const banner = document.createElement("div");
+    banner.className = "shared-chat-banner";
+    banner.textContent = "You’re viewing a shared, read-only CampusAI conversation.";
+    document.querySelector(".chat-header").after(banner);
+    document.querySelector(".composer-area").hidden = true;
+    shareChatBtn.hidden = true;
+    signOutBtn.hidden = true;
+}
+async function initializeAuth() {
+    const shareToken = new URLSearchParams(location.search).get("share");
+    if (shareToken) {
+        try { await openSharedConversation(shareToken); }
+        catch { showAuthScreen(false); }
+        return;
+    }
+    const { data, error } = await supabase.auth.getSession();
+    if (error) console.warn("Session restore failed:", error.message);
+    if (!data.session) {
+        showAuthScreen(true);
+        return;
+    }
+    supabaseSession = data.session;
+    showAuthScreen(false);
+    setProfile(supabaseSession);
+    try { await loadCloudConversations(); }
+    catch (error) {
+        savedIndicator.textContent = "Cloud history unavailable";
+        savedIndicator.classList.add("save-error");
+        console.error("Cloud history load failed:", error.message);
+    }
+}
+authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if (password.length < 8) return showAuthMessage("Use a password with at least 8 characters.", "error");
+    authSubmit.disabled = true;
+    try {
+        if (supabaseSession?.user?.is_anonymous && authMode === "signUp") {
+            const { data, error } = await supabase.auth.updateUser({ email, password });
+            if (error) throw error;
+            supabaseSession = (await supabase.auth.getSession()).data.session;
+            setProfile(supabaseSession);
+            showAuthMessage("Your guest account is being upgraded. Check your email to confirm the address if prompted.", "success");
+            return;
+        }
+        const result = authMode === "signUp"
+            ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } })
+            : await supabase.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+        if (!result.data.session) {
+            showAuthMessage("Check your inbox to confirm your email, then sign in.", "success");
+            return;
+        }
+        supabaseSession = result.data.session;
+        showAuthScreen(false);
+        setProfile(supabaseSession);
+        await loadCloudConversations();
+    } catch (error) {
+        showAuthMessage(error.message || "Authentication failed. Please try again.", "error");
+    } finally {
+        authSubmit.disabled = false;
+    }
+});
+authModeToggle.addEventListener("click", () => setAuthMode(authMode === "signIn" ? "signUp" : "signIn"));
+guestSignInBtn.addEventListener("click", async () => {
+    guestSignInBtn.disabled = true;
+    showAuthMessage("Creating your guest workspace…");
+    try {
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+        supabaseSession = data.session;
+        showAuthScreen(false);
+        setProfile(supabaseSession);
+        await loadCloudConversations();
+    } catch (error) {
+        showAuthMessage(error.message?.toLowerCase().includes("anonymous") ?
+            "Guest sign-in is not enabled yet. In Supabase, open Authentication → Sign In / Providers → Anonymous Sign-Ins and enable it, then try again." :
+            (error.message || "Guest sign-in failed."), "error");
+    } finally {
+        guestSignInBtn.disabled = false;
+    }
+});
+forgotPasswordBtn.addEventListener("click", async () => {
+    const email = authEmail.value.trim();
+    if (!email) return showAuthMessage("Enter your email address first.", "error");
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    showAuthMessage(error ? error.message : "Password reset instructions have been sent if the account exists.", error ? "error" : "success");
+});
+signOutBtn.addEventListener("click", async () => {
+    if (supabaseSession?.user?.is_anonymous && !window.confirm("Guest accounts cannot be recovered after sign out or clearing browser data. Sign out anyway?")) return;
+    await supabase.auth.signOut();
+    supabaseSession = null;
+    showAuthScreen(true);
+    setAuthMode("signIn");
+    showAuthMessage("You have signed out.");
+});
+shareChatBtn.addEventListener("click", async () => {
+    const current = activeConversation();
+    if (!current?.messages?.length || !supabaseSession?.user?.id) {
+        savedIndicator.textContent = "Sign in and open a conversation to share";
+        return;
+    }
+    shareChatBtn.disabled = true;
+    try {
+        await syncCloudConversations();
+        const snapshot = {
+            title: current.title,
+            createdAt: current.createdAt,
+            updatedAt: current.updatedAt,
+            messages: current.messages.map((message) => ({
+                role: message.role, content: message.content, timestamp: message.timestamp,
+                ...(message.role === "assistant" && Array.isArray(message.sources) ? { sources: message.sources } : {})
+            }))
+        };
+        const { data, error } = await supabase.from("shared_conversations").insert({
+            conversation_id: current.id, owner_id: supabaseSession.user.id, snapshot
+        }).select("share_token").single();
+        if (error) throw error;
+        const shareUrl = location.origin + "/?share=" + encodeURIComponent(data.share_token);
+        await navigator.clipboard.writeText(shareUrl);
+        savedIndicator.textContent = "Share link copied";
+    } catch (error) {
+        savedIndicator.textContent = error.message || "Couldn't create share link";
+        savedIndicator.classList.add("save-error");
+    } finally {
+        shareChatBtn.disabled = false;
+    }
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+    supabaseSession = session;
+    if (session) {
+        showAuthScreen(false);
+        setProfile(session);
+    }
+});
+\nfunction cleanTextForSpeech(value) {
     return String(value || "")
         .replace(/\x60{3}[\w-]*\n?([\s\S]*?)\x60{3}/g, "$1")
         .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -651,7 +922,7 @@ async function sendMessage(prefilledQuestion) {
     sendBtn.disabled = true;
     sendBtn.querySelector("span").textContent = "Sending";
     let current = activeConversation() || createConversation();
-    const userMessage = { role: "user", content: question, timestamp: Date.now() };
+    const userMessage = { id: makeId(), role: "user", content: question, timestamp: Date.now() };
     current.messages.push(userMessage);
     current.updatedAt = Date.now();
     if (current.title === "New conversation") current.title = question.replace(/\s+/g, " ").slice(0, 46) + (question.length > 46 ? "…" : "");
@@ -822,7 +1093,7 @@ function normalizeImportedConversations(value) {
         const messages = item.messages.slice(0, 500).filter((message) =>
             message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string"
         ).map((message) => ({
-            role: message.role, content: message.content.slice(0, 18000),
+            id: message.id || makeId(), role: message.role, content: message.content.slice(0, 18000),
             timestamp: Number.isFinite(message.timestamp) ? message.timestamp : Date.now(),
             ...(message.role === "assistant" && typeof message.source === "string" ? { source: message.source.slice(0, 80) } : {}),
             ...(message.role === "assistant" && Array.isArray(message.sources) ? {
