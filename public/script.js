@@ -566,7 +566,10 @@ async function syncCloudConversations() {
     const userId = supabaseSession.user.id;
     const snapshot = conversations.slice(0, MAX_CONVERSATIONS);
     cloudSyncQueue = cloudSyncQueue.then(async () => {
+        // A queued snapshot belongs only to the account that created it.
+        if (supabaseSession?.user?.id !== userId) return;
         for (const conversation of snapshot) {
+            if (supabaseSession?.user?.id !== userId) return;
             const { error: conversationError } = await supabaseClient.from("conversations").upsert({
                 id: conversation.id, user_id: userId, title: conversation.title,
                 created_at: new Date(conversation.createdAt || Date.now()).toISOString(),
@@ -580,16 +583,21 @@ async function syncCloudConversations() {
                 created_at: new Date(message.timestamp || Date.now()).toISOString()
             }));
             if (rows.length) {
+                if (supabaseSession?.user?.id !== userId) return;
                 const { error: messageError } = await supabaseClient.from("messages").upsert(rows, { onConflict: "id" });
                 if (messageError) throw messageError;
             }
         }
-        savedIndicator.textContent = "Synced to your account";
-        savedIndicator.classList.remove("save-error");
+        if (supabaseSession?.user?.id === userId) {
+            savedIndicator.textContent = "Synced to your account";
+            savedIndicator.classList.remove("save-error");
+        }
     }).catch((error) => {
         console.error("Cloud sync failed:", error?.message || error);
-        savedIndicator.textContent = "Cloud sync needs attention";
-        savedIndicator.classList.add("save-error");
+        if (supabaseSession?.user?.id === userId) {
+            savedIndicator.textContent = "Cloud sync needs attention";
+            savedIndicator.classList.add("save-error");
+        }
     });
     return cloudSyncQueue;
 }
@@ -600,6 +608,7 @@ async function deleteCloudConversation(conversationId) {
     // Keep deletes in the same queue as uploads so an older snapshot cannot
     // finish after a delete and recreate the conversation in cloud history.
     cloudSyncQueue = cloudSyncQueue.then(async () => {
+        if (supabaseSession?.user?.id !== userId) return;
         const { error } = await supabaseClient.from("conversations")
             .delete()
             .eq("id", conversationId)
@@ -607,22 +616,27 @@ async function deleteCloudConversation(conversationId) {
         if (error) throw error;
     }).catch((error) => {
         console.warn("Cloud delete failed:", error?.message || error);
-        savedIndicator.textContent = "Cloud sync needs attention";
-        savedIndicator.classList.add("save-error");
+        if (supabaseSession?.user?.id === userId) {
+            savedIndicator.textContent = "Cloud sync needs attention";
+            savedIndicator.classList.add("save-error");
+        }
     });
 
     return cloudSyncQueue;
 }
 async function loadCloudConversations() {
-    if (!supabaseSession?.user?.id) return;
+    const userId = supabaseSession?.user?.id;
+    if (!userId) return;
     savedIndicator.textContent = "Loading cloud history…";
     const { data: rows, error } = await supabaseClient.from("conversations").select("id,title,created_at,updated_at").order("updated_at", { ascending: false }).limit(MAX_CONVERSATIONS);
     if (error) throw error;
+    if (supabaseSession?.user?.id !== userId) return;
     const ids = (rows || []).map((row) => row.id);
     let messages = [];
     if (ids.length) {
         const result = await supabaseClient.from("messages").select("id,conversation_id,role,content,sources,created_at").in("conversation_id", ids).order("created_at", { ascending: true });
         if (result.error) throw result.error;
+        if (supabaseSession?.user?.id !== userId) return;
         messages = result.data || [];
     }
     const cloud = (rows || []).map((row) => ({
