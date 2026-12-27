@@ -16,6 +16,8 @@ const historyCount = document.getElementById("historyCount");
 const exportBackupBtn = document.getElementById("exportBackupBtn");
 const importBackupBtn = document.getElementById("importBackupBtn");
 const backupFileInput = document.getElementById("backupFileInput");
+const themeToggle = document.getElementById("themeToggle");
+const THEME_KEY = "campusai.theme.v1";
 const welcomeSection = document.getElementById("welcomeSection");
 const suggestionsSection = document.getElementById("suggestionsSection");
 const conversationHeading = document.getElementById("conversationHeading");
@@ -29,6 +31,28 @@ const MAX_FILE_SIZE = 150 * 1024;
 let selectedAttachments = [];
 let autoReadEnabled = localStorage.getItem(AUTO_READ_KEY) === "true";
 autoReadToggle.checked = autoReadEnabled;
+
+function applyTheme(theme) {
+    const activeTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = activeTheme;
+    const isDark = activeTheme === "dark";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeToggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+    themeToggle.querySelector("[aria-hidden='true']").textContent = isDark ? "☀" : "☾";
+    themeToggle.querySelector(".theme-label").textContent = isDark ? "Light mode" : "Dark mode";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#101827" : "#f7f8fc");
+}
+
+const savedTheme = localStorage.getItem(THEME_KEY);
+const preferredTheme = savedTheme || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+applyTheme(preferredTheme);
+themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, nextTheme);
+    applyTheme(nextTheme);
+});
+
 
 const STORAGE_KEY = "campusai.conversations.v1";
 const MAX_CONVERSATIONS = 50;
