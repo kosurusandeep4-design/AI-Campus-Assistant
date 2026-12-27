@@ -74,7 +74,8 @@
         </div>
     </section>
     <div class="app-shell">
-        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="skip-link" href="#mainContent">Skip to main content</a>
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
             <a class="brand" href="/" aria-label="CampusAI home">
                 <span class="brand-mark">✳</span>
                 <span class="brand-name">CampusAI</span>
@@ -117,11 +118,11 @@
             </div>
         </aside>
 
-        <div class="mobile-backdrop" id="mobileOverlay"></div>
+        <div class="mobile-backdrop" id="mobileOverlay" aria-hidden="true"></div>
 
-        <main class="main-content">
+        <main class="main-content" id="mainContent" tabindex="-1">
             <header class="topbar">
-                <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+                <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
                 <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>AI assistant</strong></div>
                 <div class="topbar-right">
                     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button>
@@ -168,12 +169,12 @@
                         </div>
                         <div class="chat-header-actions">
                             <span class="saved-indicator" id="savedIndicator">Synced to cloud</span>
-                            <button class="share-chat-button" id="shareChatBtn" type="button" title="Create a shareable link">↗ Share</button>
+                            <button class="share-chat-button" id="shareChatBtn" type="button" aria-label="Create a shareable link" title="Create a shareable link">↗ Share</button>
                             <button class="icon-button" id="clearBtn" type="button" aria-label="Start a new chat" title="New chat">＋</button>
                         </div>
                     </div>
 
-                    <div class="chat-messages" id="chat" aria-live="polite" aria-relevant="additions text"></div>
+                    <div class="chat-messages" id="chat" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions text"></div>
 
                     <form class="composer-area" id="chatForm">
                         <label class="sr-only" for="userInput">Message CampusAI</label>
