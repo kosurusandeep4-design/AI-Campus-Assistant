@@ -7,9 +7,29 @@
     <meta name="description" content="CampusAI is your friendly AI assistant for learning, creating, planning and everyday questions.">
     <title>CampusAI — Your AI workspace</title>
     <link rel="stylesheet" href="/style.css">
-    <script src="/script.js" defer></script>
+    <script type="module" src="/script.js"></script>
 </head>
-<body>
+<body class="auth-required">
+    <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
+        <div class="auth-glow auth-glow-one"></div><div class="auth-glow auth-glow-two"></div>
+        <div class="auth-card">
+            <a class="auth-brand" href="/" aria-label="CampusAI"><span class="brand-mark">✳</span><span>CampusAI</span></a>
+            <div class="auth-eyebrow">YOUR PERSONAL AI WORKSPACE</div>
+            <h1 id="authTitle">A clearer way to<br><span>think, learn and create.</span></h1>
+            <p class="auth-intro">Sign in to keep your conversations safe and available across your devices.</p>
+            <form id="authForm" class="auth-form">
+                <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+                <button class="auth-submit" id="authSubmit" type="submit">Sign in <span>→</span></button>
+            </form>
+            <div class="auth-links"><button id="authModeToggle" type="button">Create an account</button><button id="forgotPasswordBtn" type="button">Forgot password?</button></div>
+            <div class="auth-divider"><span>or continue without an account</span></div>
+            <button class="guest-submit" id="guestSignInBtn" type="button"><span>◉</span> Continue as guest</button>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite">Guest chats stay linked to this browser session. Create an account to keep them.</p>
+            <div class="auth-footnote">Secure sign-in powered by Supabase · Free to get started</div>
+        </div>
+        <div class="auth-side-copy"><span>✳</span><strong>One space for every idea.</strong><p>From quick questions to big projects, pick up where you left off.</p><div class="auth-feature-pills"><i>Private chat history</i><i>Shareable conversations</i><i>Light & dark themes</i></div></div>
+    </section>
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Main navigation">
             <a class="brand" href="/" aria-label="CampusAI home">
@@ -135,7 +155,7 @@
                             </div>
                         </div>
                     </form>
-                    <div class="mobile-footnote">Chats are saved locally in this browser.</div>
+                    <div class="mobile-footnote">Chats sync securely to your account.</div>
                 </section>
 
                 <footer class="page-footer"><span>© 2026 CampusAI</span><span>Helpful by design <b>✳</b></span></footer>
