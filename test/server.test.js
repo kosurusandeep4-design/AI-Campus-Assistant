@@ -418,7 +418,8 @@ test("live web search filters unsafe URLs and limits the number of sources", asy
             data: [
                 { title: "Safe", url: "https://example.com/safe", description: "Safe content" },
                 { title: "Unsafe", url: "javascript:alert(1)", description: "No" },
-                { title: "Credentials", url: "https://user:pass@example.com/", description: "No" }
+                { title: "Credentials", url: "https://user:pass@example.com/", description: "No" },
+                { title: "Empty credentials", url: "https://@example.com/", description: "No" }
             ]
         })
     }));
@@ -479,4 +480,18 @@ test("external link normalization allows only credential-free HTTPS URLs", () =>
     assert.equal(normalize("https://@example.com/"), null);
     assert.equal(normalize("not a URL"), null);
     assert.equal(normalize(""), null);
+});
+
+
+test("citation sanitizer rejects HTTPS URLs with explicit empty credentials", () => {
+    const { sanitizeWebCitations } = require("../server");
+    const results = [
+        { title: "Allowed", url: "https://example.com/ok" },
+        { title: "Credential edge case", url: "https://@example.com/unsafe" }
+    ];
+    const answer = "[allowed](https://example.com/ok) [unsafe](https://@example.com/unsafe)";
+    const sanitized = sanitizeWebCitations(answer, results);
+    assert.match(sanitized, /\[allowed\]\(https:\/\/example\.com\/ok\)/);
+    assert.doesNotMatch(sanitized, /@example\.com/);
+    assert.match(sanitized, /unsafe/);
 });
