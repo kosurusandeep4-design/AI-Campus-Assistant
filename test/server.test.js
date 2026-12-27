@@ -184,3 +184,46 @@ test("chat returns the generated answer from the AI client", async () => {
         assert.match(receivedInput, /How should I prepare for exams/);
     });
 });
+
+
+test("general questions are not forced into the Vignan campus knowledge base", () => {
+    assert.equal(isCampusFactQuestion("What are the tuition fees for a university course?"), false);
+    assert.equal(isCampusFactQuestion("How do I write a professional email?"), false);
+    assert.equal(isCampusFactQuestion("Explain photosynthesis in simple words."), false);
+});
+
+test("campus follow-up questions use recent Vignan conversation context", () => {
+    const history = [
+        { role: "user", content: "I study at Vignan's Institute of Information Technology in Visakhapatnam." }
+    ];
+    assert.equal(isCampusFactQuestion("What about the hostel facilities?", history), true);
+});
+
+test("Vishwakarma VIIT and Pune are never routed to Vignan's campus data", () => {
+    assert.equal(isCampusFactQuestion("What are the hostel facilities at Vishwakarma Institute of Information Technology in Pune?"), false);
+    assert.equal(isCampusFactQuestion("What is the NAAC grade of VIIT Pune?"), false);
+});
+
+test("general AI answers questions even when they contain broad college-related words", async () => {
+    let called = false;
+    const fakeClient = {
+        interactions: {
+            create: async () => {
+                called = true;
+                return { output_text: "Here is a general explanation of tuition fees." };
+            }
+        }
+    };
+    await withServer(createApp({ aiClient: fakeClient }), async (baseUrl) => {
+        const response = await fetch(`${baseUrl}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: "What are tuition fees in general?" })
+        });
+        const body = await response.json();
+        assert.equal(response.status, 200);
+        assert.equal(body.source, "ai-generated");
+        assert.match(body.answer, /general explanation/i);
+        assert.equal(called, true);
+    });
+});
