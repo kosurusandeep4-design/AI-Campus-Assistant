@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createApp, isCampusFactQuestion, normalizeHistory, buildModelInput, verifySupabaseAccessToken } = require("../server");
+const { createApp, isCampusFactQuestion, buildCampusKnowledgeQuery, normalizeHistory, buildModelInput, verifySupabaseAccessToken } = require("../server");
 
 const TEST_ACCESS_TOKEN = "campusai-test-access-token";
 
@@ -309,11 +309,20 @@ test("general questions are not forced into the Vignan campus knowledge base", (
     assert.equal(isCampusFactQuestion("Explain photosynthesis in simple words."), false);
 });
 
-test("campus follow-up questions use recent Vignan conversation context", () => {
+test("campus follow-up questions inherit the recent Vignan topic and retrieval context", () => {
     const history = [
-        { role: "user", content: "I study at Vignan's Institute of Information Technology in Visakhapatnam." }
+        { role: "user", content: "I study at Vignan's Institute of Information Technology in Visakhapatnam." },
+        { role: "assistant", content: "Sure, I can help with information about your campus." },
+        { role: "user", content: "Does VIIT operate buses for students?" },
+        { role: "assistant", content: "The college publishes information about its bus transport service." }
     ];
+    assert.equal(isCampusFactQuestion("How many?", history), true);
     assert.equal(isCampusFactQuestion("What about the hostel facilities?", history), true);
+    assert.equal(isCampusFactQuestion("Does VIIT operate buses for students?", history.slice(0, 1)), true);
+    const query = buildCampusKnowledgeQuery("How many?", history);
+    const { retrieveCampusKnowledge } = require("../knowledge");
+    assert.ok(retrieveCampusKnowledge(query).some((item) => item.url.endsWith("/transport")));
+    assert.equal(isCampusFactQuestion("Tell me a joke.", history), false);
 });
 
 test("Vishwakarma VIIT and Pune are never routed to Vignan's campus data", () => {
