@@ -1,4 +1,4 @@
-const data = require("./college-knowledge.json");
+const data = require("./data/college-knowledge.json");
 
 const STOP_WORDS = new Set([
     "the", "and", "for", "are", "was", "were", "with", "from", "that", "this",
