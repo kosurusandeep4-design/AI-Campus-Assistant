@@ -48,6 +48,16 @@
     const behind = document.querySelectorAll("#authScreen, .app-shell");
     behind.forEach((el) => { el.inert = true; });
 
+
+    // OAuth returns to the app root. If Supabase restores a valid session,
+    // dismiss the public welcome page so the signed-in workspace is visible.
+    window.CampusAICompleteWelcome = () => {
+        page.classList.remove("welcome-leaving");
+        page.hidden = true;
+        document.body.classList.add("welcome-complete");
+        behind.forEach((el) => { el.inert = false; });
+    };
+
     const leaveWelcome = (authModeToShow) => {
         // Do not rely on script.js having registered the Explore button handler.
         behind.forEach((el) => { el.inert = false; });
