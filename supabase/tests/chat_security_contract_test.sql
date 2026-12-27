@@ -4,7 +4,7 @@
 -- Auth users are tracked separately; never run those against production.
 
 begin;
-select plan(19);
+select plan(18);
 
 -- Every exposed chat table must enforce row-level security.
 select ok(
