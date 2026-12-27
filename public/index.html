@@ -12,38 +12,28 @@
     <link rel="stylesheet" href="/signature-ui.css?v=20261227-3">
     <link rel="stylesheet" href="/experience-refresh.css?v=20261227-3">
     <link rel="stylesheet" href="/bold-visual-redesign.css?v=20261227-4">
+    <link rel="stylesheet" href="/landing.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" defer></script>
     <script src="/safe-url.js" defer></script>
     <script src="/script.js" defer></script>
     <script src="/student-hub.js" defer></script>
+    <script src="/landing.js" defer></script>
 </head>
 <body class="auth-required">
-    <section class="welcome-3d" id="welcome3d" aria-labelledby="welcome3dTitle">
-        <div class="welcome-grid" aria-hidden="true"></div>
-        <div class="welcome-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="welcome-top"><a class="welcome-brand" href="/" aria-label="CampusAI home"><span>✳</span> CampusAI</a><span class="welcome-status"><i></i> YOUR AI CAMPUS COMPANION</span></div>
-        <div class="welcome-main">
-            <div class="welcome-copy">
-                <div class="welcome-kicker"><span></span> A SMARTER WAY TO CAMPUS LIFE</div>
-                <h1 id="welcome3dTitle">Your campus.<br><em>One intelligent</em><br>space.</h1>
-                <p>Learn with confidence, find clarity and turn your next big idea into action — all with CampusAI.</p>
-                <button class="welcome-enter" id="enterCampusAI" type="button">Explore CampusAI <span aria-hidden="true">↗</span></button>
-                <div class="welcome-trust"><span>✦</span> Your ideas, your pace, your AI workspace</div>
-            </div>
-            <div class="welcome-visual" aria-hidden="true">
-                <div class="orb-orbit orbit-one"></div><div class="orb-orbit orbit-two"></div><div class="orb-orbit orbit-three"></div>
-                <div class="orb-halo"></div><div class="orb-core"><div class="orb-inner"><span>✳</span></div></div>
-                <div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div>
-                <div class="orb-caption caption-top"><span>✦</span> THINK BIGGER</div>
-                <div class="orb-caption caption-bottom">POWERED BY INTELLIGENCE <span>✦</span></div>
-                <div class="orb-particle particle-one"></div><div class="orb-particle particle-two"></div><div class="orb-particle particle-three"></div><div class="orb-particle particle-four"></div>
-            </div>
-        </div>
-        <div class="welcome-bottom"><span>BUILT FOR CURIOUS MINDS</span><span>LEARN · CREATE · DISCOVER</span><span>© 2026 CAMPUSAI</span></div>
-    </section>
+    <div class="lp" id="welcome3d">
+<header class="lp-nav"><a class="lp-brand" href="#lp-top">✳ CampusAI</a><nav class="lp-links" aria-label="Landing page"><a href="#lp-features">Features</a><a href="#lp-how">How It Works</a><a href="#lp-about">About</a><button type="button" data-auth="signIn">Sign In</button></nav><button type="button" class="lp-btn lp-nav-cta" data-auth="signUp">Get Started</button><details class="lp-menu"><summary aria-label="Menu"><span></span></summary><nav aria-label="Landing page menu"><a href="#lp-features">Features</a><a href="#lp-how">How It Works</a><a href="#lp-about">About</a><button type="button" data-auth="signIn">Sign In</button></nav></details></header>
+<section class="lp-hero lp-wrap" id="lp-top" aria-labelledby="welcome3dTitle"><div><h1 id="welcome3dTitle">Understand it,<br>practise it,<br>plan it.</h1><p class="lp-lead">CampusAI is your study desk: an AI tutor, practice quizzes, help with your notes and a planner in one place.</p><div class="lp-actions"><button type="button" class="lp-btn" data-auth="signUp">Get started free</button><button type="button" class="lp-btn lp-ghost" id="enterCampusAI">Explore CampusAI</button></div><p class="lp-small">You can also continue as a guest.</p></div>
+<div class="lp-demo"><div class="lp-bar"><b>✳ CampusAI</b><span>Student workspace</span></div><div class="lp-tabs" role="group" aria-label="Choose a sample"><button type="button" data-tab="tutor" aria-pressed="true">Tutor</button><button type="button" data-tab="quiz" aria-pressed="false">Quiz</button><button type="button" data-tab="notes" aria-pressed="false">Notes</button></div><div aria-live="polite"><div class="lp-chat" data-panel="tutor"><p class="lp-q">Explain database normalisation simply.</p><p class="lp-a">Think of a tidy library: each fact is shelved once. First normal form means one value per cell.</p></div><div class="lp-chat" data-panel="quiz" hidden><p class="lp-q">Question 2 of 10: which keyword lets a Java class inherit another?</p><p class="lp-a">A. implements&ensp;B. extends&ensp;C. super&ensp;D. this. Reply with your answer.</p></div><div class="lp-chat" data-panel="notes" hidden><p class="lp-q">operating-systems.pdf: summarise with key points.</p><p class="lp-a">Key points: a process is a running program. Threads share its memory. The scheduler decides who runs next.</p></div></div><div class="lp-compose" aria-hidden="true">Message CampusAI…<b>↑</b></div><p class="lp-small">Sample conversation</p></div></section>
+<section class="lp-mist" id="lp-features"><div class="lp-wrap"><h2>Six tools for the way you study</h2><ul class="lp-features"><li class="lp-big"><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4-9-4zm4 2v5c3 2 7 2 10 0v-5"/></svg><h3>AI Study Tutor</h3><p>Simple explanations, examples and step-by-step help on the topic you choose.</p></li><li class="lp-big lp-violet"><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v8H4V4h11"/></svg><h3>Interactive Practice Quiz</h3><p>Pick a topic, level and length. Answer one question at a time and see each explanation.</p></li><li class=""><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><h3>Notes &amp; PDF Assistant</h3><p>Turn TXT, Markdown, CSV or PDF material into summaries, flashcards or questions. Reads up to 35 PDF pages and sends up to 12,000 characters to the AI.</p></li><li class=""><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><h3>Smart Study Planner</h3><p>A checklist with due dates, saved in this browser.</p></li><li class=""><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12M10 21v-6h4v6"/></svg><h3>Campus Information</h3><p>Ask about VIIT, Visakhapatnam. Check important details with official sources.</p></li><li class=""><svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg><h3>My Progress</h3><p>Tasks done, study days and quizzes started, saved in this browser.</p></li></ul></div></section>
+<section class="lp-wrap" id="lp-how"><h2>How it works</h2><ol class="lp-steps"><li><h3>Choose a tool</h3><p>Sign in or continue as a guest, then open your student toolkit.</p></li><li><h3>Add your topic or notes</h3><p>Type what you are studying or pick a file.</p></li><li><h3>Learn and practise</h3><p>Ask follow-ups, take a quiz and tick off your plan.</p></li></ol></section>
+<section class="lp-navy" aria-labelledby="lp-show"><div class="lp-wrap"><h2 id="lp-show">Your chat and your toolkit, side by side</h2><p>An illustration of the workspace with sample content.</p><div class="lp-app" aria-hidden="true"><div class="lp-side"><b>✳ CampusAI</b><span>＋ New chat</span><span>DBMS revision</span><span>Java quiz</span></div><div class="lp-main"><p class="lp-q">Help me revise for tomorrow.</p><p class="lp-a">Let’s start with what you find hardest. Which topic is it?</p><div class="lp-input">Message CampusAI…<b>Send</b></div></div><div class="lp-kit"><b>Student toolkit</b><span>AI Study Tutor</span><span>Practice Quiz</span><span>Notes &amp; PDF</span><span>Study Planner</span></div></div></div></section>
+<section class="lp-final"><h2>Start your next study session</h2><button type="button" class="lp-btn lp-white" data-auth="signUp">Get Started</button></section>
+<footer class="lp-navy lp-foot" id="lp-about"><div class="lp-wrap"><div><b>✳ CampusAI</b><p>A student companion for learning, practice and planning. AI can make mistakes, so check important details.</p></div><nav aria-label="Footer"><a href="#lp-features">Features</a><a href="#lp-how">How It Works</a><a href="#lp-about">About</a><button type="button" data-auth="signIn">Sign In</button><a href="https://github.com/kosurusandeep4-design/AI-Campus-Assistant">Project on GitHub</a></nav></div></footer>
+</div>
     <section class="auth-screen" id="authScreen" aria-labelledby="authTitle">
         <div class="auth-glow auth-glow-one"></div><div class="auth-glow auth-glow-two"></div>
         <div class="auth-card">
+            <button type="button" class="lp-back" id="lpBack">← Back to home</button>
             <a class="auth-brand" href="/" aria-label="CampusAI"><span class="brand-mark">✳</span><span>CampusAI</span></a>
             <div class="auth-eyebrow">YOUR PERSONAL AI WORKSPACE</div>
             <h1 id="authTitle">A clearer way to<br><span>think, learn and create.</span></h1>
@@ -87,31 +77,26 @@
                 <span class="brand-mark">✳</span>
                 <span class="brand-name">CampusAI</span>
             </a>
-
             <button class="new-chat-button sidebar-new-chat" id="newChatBtn" type="button">
                 <span aria-hidden="true">＋</span> New chat
                 <kbd>Ctrl K</kbd>
             </button>
-
             <label class="search-wrap" for="historySearch">
                 <span aria-hidden="true">⌕</span>
                 <input id="historySearch" type="search" placeholder="Search conversations" autocomplete="off">
             </label>
-
             <div class="sidebar-section">
                 <div class="sidebar-heading">WORKSPACE</div>
                 <button class="nav-item active" type="button" aria-current="page">
                     <span class="nav-icon">✳</span><span>AI assistant</span>
                 </button>
             </div>
-
             <div class="history-section">
                 <div class="history-heading"><span>RECENT CHATS</span><span id="historyCount">0</span></div>
                 <div class="history-tools"><button id="exportBackupBtn" type="button">↓ Export backup</button><button id="importBackupBtn" type="button">↑ Import backup</button><input id="backupFileInput" class="sr-only" type="file" accept=".json,application/json" tabindex="-1"></div>
                 <div class="history-list" id="historyList" aria-label="Saved conversations"></div>
                 <p class="history-empty" id="historyEmpty">Your conversations will appear here.</p>
             </div>
-
             <div class="sidebar-bottom">
                 <div class="privacy-card">
                     <span class="privacy-icon">◈</span>
@@ -124,9 +109,7 @@
                 </div>
             </div>
         </aside>
-
         <div class="mobile-backdrop" id="mobileOverlay" aria-hidden="true"></div>
-
         <main class="main-content" id="mainContent" tabindex="-1">
             <header class="topbar">
                 <button class="mobile-menu" id="menuBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
@@ -137,7 +120,6 @@
                     <button class="top-new-chat" id="topNewChatBtn" type="button">＋ New chat</button>
                 </div>
             </header>
-
             <div class="page-content">
                 <section class="welcome-section" id="welcomeSection">
                     <div class="welcome-copy">
@@ -148,7 +130,6 @@
                     <div class="hero-proof" aria-hidden="true"><span class="hero-proof-mark">✳</span><span class="hero-proof-title">ONE CONNECTED WORKSPACE</span><span class="hero-proof-copy">Study smarter. Build momentum.</span><span class="hero-proof-line"></span><span class="hero-proof-meta">6 STUDENT TOOLS <b>·</b> ONE PLACE</span></div>
                     <div class="welcome-orbit" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="orbit-core">✳</span><span class="orbit-dot"></span></div>
                 </section>
-
                 <section class="suggestions-section" id="suggestionsSection" aria-labelledby="suggestionsTitle">
                     <div class="section-heading">
                         <div><span class="section-kicker">A FEW PLACES TO START</span><h2 id="suggestionsTitle">Explore what CampusAI can do</h2></div>
@@ -168,7 +149,6 @@
                         </button>
                     </div>
                 </section>
-
                 <section class="chat-panel" aria-label="AI assistant conversation">
                     <div class="chat-header">
                         <div class="assistant-identity">
@@ -181,9 +161,7 @@
                             <button class="icon-button" id="clearBtn" type="button" aria-label="Start a new chat" title="New chat">＋</button>
                         </div>
                     </div>
-
                     <div class="chat-messages" id="chat" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions text"></div>
-
                     <form class="composer-area" id="chatForm">
                         <label class="sr-only" for="userInput">Message CampusAI</label>
                         <div class="attachment-tray" id="attachmentTray" hidden></div>
@@ -210,7 +188,6 @@
                     </form>
                     <div class="mobile-footnote">Chats sync securely to your account.</div>
                 </section>
-
                 <footer class="page-footer"><span>© 2026 CampusAI</span><span>Helpful by design <b>✳</b></span></footer>
             </div>
         </main>
