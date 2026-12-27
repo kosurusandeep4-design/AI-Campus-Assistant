@@ -150,7 +150,7 @@ async function sendMessage(prefilledQuestion) {
             sourceList.appendChild(label);
 
             data.sources.forEach((source) => {
-                if (typeof source?.url !== "string" || !source.url.startsWith("https://vignaniit.edu.in/")) return;
+                if (typeof source?.url !== "string" || !/^https:\/\/(vignaniit\.edu\.in|files\.vignaniit\.edu\.in)\//.test(source.url)) return;
                 const link = document.createElement("a");
                 link.href = source.url;
                 link.target = "_blank";
