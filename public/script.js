@@ -1195,6 +1195,7 @@ async function sendMessage(prefilledQuestion) {
         saveConversations();
         loadingRow.remove();
         renderChat();
+        sendBtn.dispatchEvent(new Event("campusai:action-success"));
         if (autoReadEnabled) {
             const speechButtons = chat.querySelectorAll(".assistant-message .message-actions button:last-child");
             const latestAssistant = speechButtons[speechButtons.length - 1];
