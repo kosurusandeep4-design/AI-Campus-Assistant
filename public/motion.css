@@ -1,0 +1,38 @@
+/* Optional CampusAI motion layer. Remove its two index.html references to disable. */
+@media (prefers-reduced-motion:no-preference){
+/* growing card */
+#welcome3d .lp-features li,.hub-card{transition:scale .25s}
+#welcome3d .lp-features li:hover,.hub-card:is(:hover,:focus-visible){scale:1.035}
+/* shrinking headline */
+#welcome3dTitle{transform-origin:left top;scale:var(--mo-head,1)}
+/* draw underline */
+#welcome3d .lp-links :is(a,button),#authScreen .auth-links button{background-image:linear-gradient(currentColor,currentColor)!important;background-repeat:no-repeat!important;background-position:0 85%!important;background-size:0 2px!important;transition:background-size .3s}
+#welcome3d .lp-links :is(a,button):is(:hover,:focus-visible),#authScreen .auth-links button:is(:hover,:focus-visible){background-size:100% 2px!important}
+/* button to tick: only after the app confirms success */
+.mo-tick{position:relative;color:transparent!important}
+.mo-tick>*{visibility:hidden}
+.mo-tick::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;animation:mo-pop .35s}
+/* gallery stretch */
+@media(min-width:621px){
+#welcome3d .lp-steps{grid-template-columns:1fr 1fr 1fr;transition:grid-template-columns .35s}
+#welcome3d .lp-steps:has(li:nth-child(1):hover){grid-template-columns:1.6fr .7fr .7fr}
+#welcome3d .lp-steps:has(li:nth-child(2):hover){grid-template-columns:.7fr 1.6fr .7fr}
+#welcome3d .lp-steps:has(li:nth-child(3):hover){grid-template-columns:.7fr .7fr 1.6fr}}
+/* soft shake */
+.mo-shake{animation:mo-shake .4s}
+/* tab glide */
+.mo-glide{position:relative;isolation:isolate}
+.mo-pill{position:absolute;z-index:-1;left:0;border-radius:10px;background:#0c1440;transition:translate .3s,width .3s}
+#welcome3d .mo-glide button[aria-pressed]{background:transparent!important}
+/* grey shapes while a reply loads */
+.loading-dots::after{content:"";display:block;width:min(240px,55vw);height:34px;margin-top:10px;background:linear-gradient(90deg,transparent,#fff8,transparent) 0 0/60% 100% no-repeat,linear-gradient(#9aa0b455 10px,transparent 10px 22px,#9aa0b455 22px 32px,transparent 32px);animation:mo-shimmer 1.2s infinite}
+/* page slide */
+body.welcome-complete #authScreen .auth-card,body.welcome-complete .app-shell{animation:mo-slide .5s ease-out}
+/* curtain */
+.mo-curtain{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#0c1440,#4b32b8);pointer-events:none;animation:mo-curtain .9s .15s cubic-bezier(.7,0,.2,1) forwards}
+}
+@keyframes mo-pop{from{scale:.3}}
+@keyframes mo-shake{25%,75%{translate:-6px}50%{translate:6px}}
+@keyframes mo-shimmer{from{background-position:-150% 0,0 0}to{background-position:250% 0,0 0}}
+@keyframes mo-slide{from{opacity:0;translate:40px}}
+@keyframes mo-curtain{to{translate:0 -100%}}
